@@ -74,6 +74,7 @@
 ```
 
 ### 更多文档
+- 更新日志：[CHANGELOG.md](CHANGELOG.md)
 - 安装与 Agent 接入指南：[SETUP_AND_AGENT.md](SETUP_AND_AGENT.md)
 - 完整使用手册：[docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 

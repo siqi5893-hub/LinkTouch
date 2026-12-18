@@ -1,0 +1,18 @@
+# 更新日志 / Changelog
+
+All notable changes to **LinkTouch (灵触)** will be documented in this file.
+
+---
+
+## [v1.0.0] - 2026-12-18
+
+### ✨ 新功能 / Added
+- **iOS + Android 双端真机实时投屏与操控**：内置 iPhone 网页控制台（`http://127.0.0.1:8770`）与安卓网页控制台（`http://127.0.0.1:8771`）。
+- **iPhone 无限自动刷视频**：在 `8770` 网页控制台新增「▶ 自动刷视频」开关，支持自定义随机停留区间，按暂停、网页操控或手机切换前台应用时自动退出循环。
+- **安卓 Wi-Fi 无线调试**：新增 `android-wifi.cmd` 与无线连接命令，支持“插线一键转无线”与 Android 11+ 配对码纯无线连接，自动兼容 USB / Wi-Fi 切换。
+- **一键安装与 AI Agent / MCP 接入**：新增 `setup.cmd` 一键安装依赖脚本，以及 `SETUP_AND_AGENT.md`、`AGENTS.md` 与 `docs/USER_GUIDE.md` 完整指南。
+
+### 🛠 优化与修复 / Changed & Fixed
+- **防重复弹窗**：iPhone 网页控制台环境自检弹窗关闭一次后通过 `localStorage` 记住状态，刷新不再重复弹出（全部通过后自动重置）。
+- **纯英文脚本命名**：全部 `.cmd` 启停脚本与文档统一采用 ASCII 英文命名，避免非中文系统或终端路径编码报错。
+- **标准中英双语文档**：`README.md` 升级为标准开源中英双语格式，并完成全量隐私脱敏审计。
