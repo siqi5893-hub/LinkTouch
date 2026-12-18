@@ -31,7 +31,7 @@
 - **中文实时投屏网页控制台**
   - iPhone 控制台：`http://127.0.0.1:8770`（支持点击/拖动/键盘输入、剪贴板与图片提取、一键无限自动刷视频且操控自动暂停）。
   - 安卓控制台：`http://127.0.0.1:8771`（支持实时投屏、右键返回、中文输入、一键启动常用应用）。
-- **安卓 Wi-Fi 无线调试**：内置 `灵触-安卓无线连接.cmd`，支持“插线一键转无线”与 Android 11+ 配对码纯无线连接，拔掉数据线照样稳定使用。
+- **安卓 Wi-Fi 无线调试**：内置 `android-wifi.cmd`，支持“插线一键转无线”与 Android 11+ 配对码纯无线连接，拔掉数据线照样稳定使用。
 - **统一 AI 智能体操控 API & MCP Server**：iOS 与安卓提供同名核心接口（`ocr()`、`compact()`、`tap()`、`tap_text()`、`swipe()`、`type_text()`、`open_app()` 等），开箱即用。
 
 ### 快速上手（2 分钟）
@@ -42,17 +42,17 @@
 - **iPhone 用户**：通过 USB 连接电脑并在手机上点击“信任此电脑”。
 
 #### 2. 一键安装依赖
-下载并解压本仓库后，双击根目录的 **`一键安装环境.cmd`**，等待提示 `[OK] Setup complete!` 即可。
+下载并解压本仓库后，双击根目录的 **`setup.cmd`**，等待提示 `[OK] Setup complete!` 即可。
 
 #### 3. 常用启停脚本
 
 | 功能 | 启动脚本 | 网页控制台 |
 | :--- | :--- | :--- |
-| 启动 iPhone 控制台 | `启动灵触-iPhone.cmd` | `http://127.0.0.1:8770` |
-| 关闭 iPhone 服务（消水印） | `关闭灵触-iPhone.cmd` | — |
-| 启动安卓控制台 | `启动灵触-安卓.cmd` | `http://127.0.0.1:8771` |
-| 安卓无线调试连接 | `灵触-安卓无线连接.cmd` | — |
-| 关闭安卓控制台 | `关闭灵触-安卓.cmd` | — |
+| 启动 iPhone 控制台 | `start-iphone.cmd` | `http://127.0.0.1:8770` |
+| 关闭 iPhone 服务（消水印） | `stop-iphone.cmd` | — |
+| 启动安卓控制台 | `start-android.cmd` | `http://127.0.0.1:8771` |
+| 安卓无线调试连接 | `android-wifi.cmd` | — |
+| 关闭安卓控制台 | `stop-android.cmd` | — |
 
 ### AI Agent / MCP 接入
 
@@ -74,8 +74,8 @@
 ```
 
 ### 更多文档
-- 安装与 Agent 接入指南：[安装与Agent接入指南.md](安装与Agent接入指南.md)
-- 完整使用手册：[docs/灵触LinkTouch使用手册.md](docs/灵触LinkTouch使用手册.md)
+- 安装与 Agent 接入指南：[SETUP_AND_AGENT.md](SETUP_AND_AGENT.md)
+- 完整使用手册：[docs/USER_GUIDE.md](docs/USER_GUIDE.md)
 
 ---
 
@@ -93,7 +93,7 @@
 - **Local Web Consoles**
   - **iPhone Viewer** (`http://127.0.0.1:8770`): Live screen, click/drag/type, clipboard & image extraction, and an auto-swipe toggle that pauses automatically upon human interaction.
   - **Android Viewer** (`http://127.0.0.1:8771`): Live screen, right-click back, quick app launcher, and text input.
-- **Wireless Android Debugging (Wi-Fi ADB)**: Built-in interactive menu (`灵触-安卓无线连接.cmd`) supporting both one-click USB-to-Wi-Fi (`adb tcpip 5555`) and Android 11+ wireless pairing.
+- **Wireless Android Debugging (Wi-Fi ADB)**: Built-in interactive menu (`android-wifi.cmd`) supporting both one-click USB-to-Wi-Fi (`adb tcpip 5555`) and Android 11+ wireless pairing.
 - **Unified Agent API & MCP Server**: Consistent accessibility-tree perception (`ocr()`, `compact()`) and actions (`tap()`, `tap_text()`, `swipe()`, `type_text()`, `open_app()`) across iOS and Android.
 
 ### Quick Start
@@ -103,10 +103,10 @@
    - **Android**: Install Android Platform-Tools (`adb` on `PATH`) and enable **USB Debugging** (Xiaomi/OPPO/vivo also require **USB Debugging (Security Settings)**).
    - **iPhone**: Connect via USB and tap **Trust This Computer**.
 2. **Install Dependencies**
-   - Run `一键安装环境.cmd` (or `pip install -r requirements.txt uiautomator2`).
+   - Run `setup.cmd` (or `pip install -r requirements.txt uiautomator2`).
 3. **Launch**
-   - iPhone: Run `启动灵触-iPhone.cmd` → open `http://127.0.0.1:8770`
-   - Android: Run `启动灵触-安卓.cmd` → open `http://127.0.0.1:8771`
+   - iPhone: Run `start-iphone.cmd` → open `http://127.0.0.1:8770`
+   - Android: Run `start-android.cmd` → open `http://127.0.0.1:8771`
 
 ### Connect to AI Agents (MCP)
 

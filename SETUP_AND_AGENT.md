@@ -1,7 +1,7 @@
 # 灵触 LinkTouch 安装与 AI Agent 接入指南
 
 > 本工具支持 **iPhone (iOS)** 和 **安卓 (Android)** 双端真机实时投屏与 AI 智能体自动化操控。  
-> 推荐使用本目录自带的 **`一键安装环境.cmd`**（无需担心 `.exe` 被杀毒软件误报，且天然支持 AI Agent 直接调用）。
+> 推荐使用本目录自带的 **`setup.cmd`**（无需担心 `.exe` 被杀毒软件误报，且天然支持 AI Agent 直接调用）。
 
 ---
 
@@ -13,13 +13,13 @@
 - **iPhone 用户额外需要**：手机连接电脑并点击“信任此电脑”；首次触控驱动签名可使用 Sideloadly，按网页控制台提示操作即可。
 
 ### 2. 一键安装 Python 依赖
-解压本文件夹到任意不含特殊符号的目录（例如 `D:\LinkTouch\`），**双击运行根目录的 `一键安装环境.cmd`**，等待提示 `[OK] Setup complete!` 即可。
+解压本文件夹到任意不含特殊符号的目录（例如 `D:\LinkTouch\`），**双击运行根目录的 `setup.cmd`**，等待提示 `[OK] Setup complete!` 即可。
 
 ### 3. 日常使用（直接双击）
-- **安卓实时投屏控制台**：双击 `启动灵触-安卓.cmd` → 浏览器打开 `http://127.0.0.1:8771`
-- **安卓无线调试（拔线用）**：双击 `灵触-安卓无线连接.cmd`
-- **iPhone 实时投屏控制台**：双击 `启动灵触-iPhone.cmd` → 浏览器打开 `http://127.0.0.1:8770`
-- **关闭服务（iPhone 消水印）**：双击 `关闭灵触-iPhone.cmd` / `关闭灵触-安卓.cmd`
+- **安卓实时投屏控制台**：双击 `start-android.cmd` → 浏览器打开 `http://127.0.0.1:8771`
+- **安卓无线调试（拔线用）**：双击 `android-wifi.cmd`
+- **iPhone 实时投屏控制台**：双击 `start-iphone.cmd` → 浏览器打开 `http://127.0.0.1:8770`
+- **关闭服务（iPhone 消水印）**：双击 `stop-iphone.cmd` / `stop-android.cmd`
 
 ---
 
@@ -55,4 +55,4 @@
 - **安卓自检**：在终端运行 `android-harness.cmd doctor`
 - **iPhone 自检**：在终端运行 `phone-harness.cmd doctor`
 - **小米/Redmi 网页能看画面但点不动**：确认已在开发者选项开启 **USB 调试（安全设置）**，并重启一次手机。
-- 详细操作说明请参阅 `docs/灵触LinkTouch使用手册.md`。
+- 详细操作说明请参阅 `docs/USER_GUIDE.md`。
