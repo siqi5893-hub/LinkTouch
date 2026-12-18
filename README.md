@@ -1,52 +1,63 @@
+<div align="center">
+
 # 灵触 LinkTouch
 
-> **iPhone (iOS) + 安卓 (Android) 双端真机实时投屏与 AI 智能体操控工具**
+**Dual-Platform (iOS & Android) Real-Device Live Viewer & AI Agent Controller**  
+**iPhone (iOS) + 安卓 (Android) 双端真机实时投屏与 AI 智能体操控工具**
 
-灵触 **LinkTouch** 让你通过 USB（或安卓 Wi-Fi 无线调试）在电脑浏览器中实时查看并操控真实手机，同时提供统一的 Python API 与 **MCP Server**，让 AI 智能体（Antigravity、Cursor、Claude Code、Codex 等）能够像人一样“先看后点”操作真机。
+[![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?logo=windows)](https://github.com/siqi5893-hub/LinkTouch)
+[![Mobile](https://img.shields.io/badge/Mobile-iOS%2017%2B%20%7C%20Android%208%2B-3DDC84)](https://github.com/siqi5893-hub/LinkTouch)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python)](https://www.python.org/)
+[![MCP](https://img.shields.io/badge/MCP-Supported-6E56CF)](https://modelcontextprotocol.io/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+[简体中文](#简体中文) · [English](#english)
+
+</div>
 
 ---
 
-## 核心特性
+<a id="简体中文"></a>
 
-- **双端真机支持**：
-  - **iPhone (iOS 17+)**：基于 `pymobiledevice3` 隧道 + WebDriverAgent（仅绑定本地回环 `127.0.0.1`，局域网不可访问）。
+## 简体中文
+
+**灵触（LinkTouch）** 是一款轻量级、本地优先的真机实时投屏与自动化操控工具，同时支持 **iPhone (iOS 17+)** 和 **安卓 (Android)**。你可以直接在电脑浏览器中点击、滑动、输入文字操控手机，也可以通过统一的 Python API 或 **MCP Server** 让 AI 智能体（Antigravity、Cursor、Claude Code、Codex 等）“先看后点”地操控真实设备。
+
+### 核心特性
+
+- **双端真机统一支持**
+  - **iPhone (iOS 17+)**：基于 `pymobiledevice3` 隧道 + WebDriverAgent，仅监听本机回环 `127.0.0.1`，局域网不可访问。
   - **安卓 (Android)**：基于 `ADB` + `uiautomator2`，原生支持中文输入、系统返回键与多任务键。
-- **中文实时投屏网页控制台**：
-  - iPhone 控制台：`http://127.0.0.1:8770`（支持点击/拖动/打字、剪贴板与图片提取、一键**无限自动刷视频**且操控自动暂停）。
-  - 安卓控制台：`http://127.0.0.1:8771`（支持实时投屏、右键返回、中文输入、一键启动常用国产 App）。
-- **安卓无线调试（Wi-Fi ADB）**：内置 `灵触-安卓无线连接.cmd`，支持“插线一键转无线”和 Android 11+ 配对码纯无线连接，拔掉数据线照样用。
-- **统一的 AI 智能体操控 API**：iOS 与安卓提供同名函数（`ocr()`、`compact()`、`tap()`、`tap_text()`、`swipe()`、`type_text()`、`open_app()` 等），并支持作为 **MCP Server** 接入主流 AI 客户端。
+- **中文实时投屏网页控制台**
+  - iPhone 控制台：`http://127.0.0.1:8770`（支持点击/拖动/键盘输入、剪贴板与图片提取、一键无限自动刷视频且操控自动暂停）。
+  - 安卓控制台：`http://127.0.0.1:8771`（支持实时投屏、右键返回、中文输入、一键启动常用应用）。
+- **安卓 Wi-Fi 无线调试**：内置 `灵触-安卓无线连接.cmd`，支持“插线一键转无线”与 Android 11+ 配对码纯无线连接，拔掉数据线照样稳定使用。
+- **统一 AI 智能体操控 API & MCP Server**：iOS 与安卓提供同名核心接口（`ocr()`、`compact()`、`tap()`、`tap_text()`、`swipe()`、`type_text()`、`open_app()` 等），开箱即用。
 
----
+### 快速上手（2 分钟）
 
-## 快速上手（2 分钟）
-
-### 1. 环境准备
+#### 1. 环境准备
 - 安装 **Python 3.10+**（安装时勾选 `Add Python to PATH`）。
-- **安卓用户**：安装 Android Platform-Tools（确保 `adb` 在 `PATH` 中），手机开启 **USB 调试**（小米/OPPO/vivo 需同时开启 **USB 调试（安全设置）**）。
-- **iPhone 用户**：通过 USB 连接电脑并点击“信任此电脑”。
+- **安卓用户**：安装 Android Platform-Tools（将 `adb` 加入系统 `PATH`），手机开启 **USB 调试**（小米/OPPO/vivo 请同时开启 **USB 调试（安全设置）**）。
+- **iPhone 用户**：通过 USB 连接电脑并在手机上点击“信任此电脑”。
 
-### 2. 一键安装依赖
-双击根目录的 **`一键安装环境.cmd`**，等待提示 `[OK] Setup complete!` 即可。
+#### 2. 一键安装依赖
+下载并解压本仓库后，双击根目录的 **`一键安装环境.cmd`**，等待提示 `[OK] Setup complete!` 即可。
 
-### 3. 启动使用
-| 功能 | 双击脚本 | 访问地址 |
+#### 3. 常用启停脚本
+
+| 功能 | 启动脚本 | 网页控制台 |
 | :--- | :--- | :--- |
-| 启动 iPhone 网页控制台 | `启动灵触-iPhone.cmd` | `http://127.0.0.1:8770` |
+| 启动 iPhone 控制台 | `启动灵触-iPhone.cmd` | `http://127.0.0.1:8770` |
 | 关闭 iPhone 服务（消水印） | `关闭灵触-iPhone.cmd` | — |
-| 启动安卓网页控制台 | `启动灵触-安卓.cmd` | `http://127.0.0.1:8771` |
+| 启动安卓控制台 | `启动灵触-安卓.cmd` | `http://127.0.0.1:8771` |
 | 安卓无线调试连接 | `灵触-安卓无线连接.cmd` | — |
 | 关闭安卓控制台 | `关闭灵触-安卓.cmd` | — |
 
----
+### AI Agent / MCP 接入
 
-## AI Agent / MCP 接入
-
-### 方式 A：直接读取 `AGENTS.md`（推荐）
-用 Antigravity / Cursor / Claude Code 打开本项目目录，让 Agent 先阅读根目录的 `AGENTS.md` 即可直接编写脚本操控手机。
-
-### 方式 B：作为 MCP Server 接入
-在你的 AI 客户端 MCP 配置中添加（将 `D:\\LinkTouch` 替换为实际路径）：
+- **方式 A（推荐）**：用 Antigravity / Cursor / Claude Code 打开本项目目录，让 Agent 先阅读 `AGENTS.md` 即可直接调用 Python API 操控手机。
+- **方式 B（MCP Server）**：在 AI 客户端的 `mcp_config.json` 中添加（将 `D:\\LinkTouch` 替换为实际路径）：
 
 ```json
 {
@@ -62,11 +73,62 @@
 }
 ```
 
+### 更多文档
+- 安装与 Agent 接入指南：[安装与Agent接入指南.md](安装与Agent接入指南.md)
+- 完整使用手册：[docs/灵触LinkTouch使用手册.md](docs/灵触LinkTouch使用手册.md)
+
 ---
 
-## 详细文档
-- 安装与 Agent 接入指南：[安装与Agent接入指南.md](安装与Agent接入指南.md)
-- 完整功能使用手册：[docs/灵触LinkTouch使用手册.md](docs/灵触LinkTouch使用手册.md)
+<a id="english"></a>
 
-## License
-本项目基于 [LICENSE](LICENSE) 开源协议发布。
+## English
+
+**LinkTouch** is a lightweight, local-first real-device screen mirroring and automation toolkit supporting both **iPhone (iOS 17+)** and **Android**. Control your physical phones directly from a local web console, or connect AI coding agents (Antigravity, Cursor, Claude Code, Codex, etc.) via a unified Python API or **Model Context Protocol (MCP)**.
+
+### Key Features
+
+- **Dual-Platform Real-Device Control**
+  - **iPhone (iOS 17+)**: Powered by `pymobiledevice3` userspace tunnel + WebDriverAgent, bound strictly to `127.0.0.1` (loopback-only).
+  - **Android**: Powered by `ADB` + `uiautomator2`, with native Unicode/Chinese text input and hardware navigation keys (`back`, `home`, `recents`).
+- **Local Web Consoles**
+  - **iPhone Viewer** (`http://127.0.0.1:8770`): Live screen, click/drag/type, clipboard & image extraction, and an auto-swipe toggle that pauses automatically upon human interaction.
+  - **Android Viewer** (`http://127.0.0.1:8771`): Live screen, right-click back, quick app launcher, and text input.
+- **Wireless Android Debugging (Wi-Fi ADB)**: Built-in interactive menu (`灵触-安卓无线连接.cmd`) supporting both one-click USB-to-Wi-Fi (`adb tcpip 5555`) and Android 11+ wireless pairing.
+- **Unified Agent API & MCP Server**: Consistent accessibility-tree perception (`ocr()`, `compact()`) and actions (`tap()`, `tap_text()`, `swipe()`, `type_text()`, `open_app()`) across iOS and Android.
+
+### Quick Start
+
+1. **Prerequisites**
+   - Install **Python 3.10+** (check *Add Python to PATH*).
+   - **Android**: Install Android Platform-Tools (`adb` on `PATH`) and enable **USB Debugging** (Xiaomi/OPPO/vivo also require **USB Debugging (Security Settings)**).
+   - **iPhone**: Connect via USB and tap **Trust This Computer**.
+2. **Install Dependencies**
+   - Run `一键安装环境.cmd` (or `pip install -r requirements.txt uiautomator2`).
+3. **Launch**
+   - iPhone: Run `启动灵触-iPhone.cmd` → open `http://127.0.0.1:8770`
+   - Android: Run `启动灵触-安卓.cmd` → open `http://127.0.0.1:8771`
+
+### Connect to AI Agents (MCP)
+
+Add the following to your MCP client configuration (replace `D:\\LinkTouch` with your actual folder path):
+
+```json
+{
+  "mcpServers": {
+    "linktouch": {
+      "command": "py",
+      "args": ["-m", "phone_harness", "mcp"],
+      "env": {
+        "PYTHONPATH": "D:\\LinkTouch\\src"
+      }
+    }
+  }
+}
+```
+
+### Security & Privacy Notes
+- All local web consoles and WDA ports bind exclusively to `127.0.0.1`.
+- Sensitive actions (payments, logins, CAPTCHAs, external messaging) require explicit human confirmation.
+
+### License
+Distributed under the [MIT License](LICENSE).
