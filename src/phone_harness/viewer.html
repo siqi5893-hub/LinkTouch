@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>灵触 LinkTouch</title>
+<title>LinkTouch</title>
 <style>
   :root {
     --bg:#101418; --panel:#1a2129; --panel2:#222b36; --line:#313b46;
@@ -460,6 +460,10 @@
         </label>
         <span id="as-status" class="dim" style="font-size:12px;">未启动</span>
       </div>
+      <div id="clip-sync-row" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:6px;padding:6px 8px;border:1px solid var(--border,#2d3748);border-radius:8px;background:rgba(255,255,255,.03);">
+        <button id="btn-clip-sync" title="一键将 iPhone 当前剪贴板文字写入电脑剪贴板（点一次同步一次，平时不切屏）">📋 一键同步剪贴板（手机→电脑）</button>
+        <span id="cs-status" class="dim" style="font-size:12px;">点击同步后可直接 Ctrl+V</span>
+      </div>
       <div id="paste-row" hidden>
         <div id="paste-input-wrap">
           <textarea id="paste-text" rows="1" aria-label="粘贴要发送到手机当前输入框的文字"
@@ -477,7 +481,7 @@
   </div>
   <div id="side">
     <div id="dash-header">
-      <h1 title="在 Windows 上通过 USB 实时查看与控制你的 iPhone">灵触 LinkTouch</h1>
+      <h1 title="在 Windows 上通过 USB 实时查看与控制你的 iPhone">LinkTouch</h1>
       <button id="hdr-checks" title="查看所有环境自检项">
         <span id="checks-dots"></span><span id="checks-text">正在自检…</span>
       </button>
@@ -552,7 +556,7 @@
           <h2 class="sec">相册同步</h2>
           <button id="btn-photos" title="通过 USB 数据线将手机相册中的新照片和视频增量复制到下方指定目录（已同步过的文件会自动跳过）。">导出到电脑</button>
         </div>
-        <input id="photos-dir" aria-label="相册导出保存路径" placeholder="保存路径，例如 <安装目录>\output\photos" value="<安装目录>\output\photos">
+        <input id="photos-dir" aria-label="相册导出保存路径" placeholder="保存路径，例如 E:\Antigravity\LinkTouch\output\photos" value="E:\Antigravity\LinkTouch\output\photos">
         <div class="dim" id="photos-note">可在上方自由修改保存路径。导出过程中再次点击按钮可随时停止。</div>
       </div>
       <div id="col-console" class="col">
@@ -850,7 +854,7 @@ function degradeChecksToFit() {
 }
 function closeOverlay() {
   if (ovOpen === 'doctor' || ovOpen === 'setup') {
-    try { localStorage.setItem('灵触 LinkTouch_doctor_dismissed', '1'); } catch (_) {}
+    try { localStorage.setItem('LinkTouch_doctor_dismissed', '1'); } catch (_) {}
   }
   document.getElementById('ov').hidden = true; ovOpen = null; if (ovReturnFocus) ovReturnFocus.focus(); ovReturnFocus = null;
 }
@@ -1774,10 +1778,10 @@ async function loadDoctor() {
     // the failure outlived the bring-up, which is worth someone's attention.
     const idleFail = fails > 0 && !linkStarting;
     if (fails === 0) {
-      try { localStorage.removeItem('灵触 LinkTouch_doctor_dismissed'); } catch (_) {}
+      try { localStorage.removeItem('LinkTouch_doctor_dismissed'); } catch (_) {}
     }
     const doctorDismissed = (() => {
-      try { return localStorage.getItem('灵触 LinkTouch_doctor_dismissed') === '1'; } catch (_) { return false; }
+      try { return localStorage.getItem('LinkTouch_doctor_dismissed') === '1'; } catch (_) { return false; }
     })();
     if (idleFail && sawIdleFail && !checksAutoOpened && !doctorDismissed && !fixRunning
         && document.getElementById('ov').hidden) {
@@ -2079,7 +2083,7 @@ function renderSetup() {
   (lastDoctor || []).forEach(r => { byName[r.name] = r.ok; });
   const stepOk = SETUP_STEPS.map(([, names]) => names.every(n => byName[n] === true));
   const cur = stepOk.indexOf(false);   // -1: everything green
-  const wdaDir = setupAppDir ? setupAppDir + '\\wda' : '灵触 LinkTouch 目录下的 wda 文件夹';
+  const wdaDir = setupAppDir ? setupAppDir + '\\wda' : 'LinkTouch 目录下的 wda 文件夹';
   const head = !lastDoctor
     ? '<div class="dim">正在运行环境自检…</div>'
     : (cur < 0 ? '<div class="sdone">✓ 全部就绪！关闭此窗口后直接点击左侧手机屏幕即可操控。</div>' : '');
@@ -2131,7 +2135,7 @@ let sendRecs = [];  // loadSent keeps this fresh
 let sentSig = null;  // last rendered /api/actions payload; skips a no-op chip rebuild
 function renderContactChips() {
   const wrap = document.getElementById('contact-chips');
-  const pinned = pins('灵触 LinkTouch.pins.contacts');
+  const pinned = pins('LinkTouch.pins.contacts');
   const learned = [...new Set(sendRecs.slice().reverse()
     .map(r => r.resolved_title || r.contact))].filter(n => !pinned.includes(n));
   wrap.replaceChildren(...[...pinned, ...learned].slice(0, 10).map(name =>
@@ -2139,7 +2143,7 @@ function renderContactChips() {
       () => { document.getElementById('text-to').value = name;
               syncReadLabel();   // the Read button names the same contact
               document.getElementById('text-msg').focus(); },
-      () => togglePin('灵触 LinkTouch.pins.contacts', name, renderContactChips))));
+      () => togglePin('LinkTouch.pins.contacts', name, renderContactChips))));
 }
 // A count cap alone cannot bound a wrapping row: chip text varies, so 12 apps
 // wrap to five rows on one phone and four on another. The old fixed
@@ -2205,10 +2209,10 @@ function appChip(name, pinned) {
         schedulePhoneRefresh();   // the front app row is now wrong either way
       }
     },
-    () => togglePin('灵触 LinkTouch.pins.apps', name, renderAppChips));
+    () => togglePin('LinkTouch.pins.apps', name, renderAppChips));
 }
 function renderAppChips() {
-  const pinned = pins('灵触 LinkTouch.pins.apps');
+  const pinned = pins('LinkTouch.pins.apps');
   const order = [...pinned, ...knownApps.filter(n => !pinned.includes(n))];
   // 24 bounds the DOM; clampChips bounds the pixels. The overlay always holds
   // every app, so a chip the clamp drops is never an app you cannot reach.
@@ -2584,13 +2588,13 @@ function renderDebug(open) {
   debugBody.hidden = !open;
   document.getElementById('debug-blurb').hidden = open;
   document.getElementById('debug-toggle').textContent = open ? '调试终端 (Debug) ▾' : '调试终端 (Debug) ▸';
-  localStorage.setItem('灵触 LinkTouch.debug.open', open ? '1' : '');
+  localStorage.setItem('LinkTouch.debug.open', open ? '1' : '');
 }
 document.getElementById('debug-toggle').onclick = () => renderDebug(debugBody.hidden);
-renderDebug(localStorage.getItem('灵触 LinkTouch.debug.open') === '1');
+renderDebug(localStorage.getItem('LinkTouch.debug.open') === '1');
 
 const consoleIn = document.getElementById('console-in');
-let consoleHist = pins('灵触 LinkTouch.console.hist');
+let consoleHist = pins('LinkTouch.console.hist');
 let histIdx = consoleHist.length;
 async function runConsole() {
   if (document.getElementById('btn-console-run').dataset.busy) return;
@@ -2598,7 +2602,7 @@ async function runConsole() {
   if (!line) return;
   consoleHist.push(line);
   if (consoleHist.length > 50) consoleHist.shift();
-  localStorage.setItem('灵触 LinkTouch.console.hist', JSON.stringify(consoleHist));
+  localStorage.setItem('LinkTouch.console.hist', JSON.stringify(consoleHist));
   histIdx = consoleHist.length;
   const out = document.getElementById('console-out');
   out.hidden = false;
@@ -2679,6 +2683,36 @@ if (btnAutoSwipe) {
   };
   pollAutoSwipe();
   setInterval(pollAutoSwipe, 2000);
+}
+
+// ---- One-way clipboard sync (iPhone -> PC, on-demand so iOS never flickers)
+const btnClipSync = document.getElementById('btn-clip-sync');
+const csStatus = document.getElementById('cs-status');
+
+if (btnClipSync) {
+  btnClipSync.onclick = async () => {
+    btnClipSync.disabled = true;
+    csStatus.textContent = '正在同步…';
+    try {
+      const r = await fetch('/api/clip-sync', {
+        method: 'POST',
+        headers: JSON_HDR,
+        body: '{}',
+      });
+      const j = await r.json();
+      if (j.ok && !j.empty) {
+        csStatus.textContent = '✓ 已写入电脑剪贴板：' + j.preview;
+      } else if (j.ok && j.empty) {
+        csStatus.textContent = '手机剪贴板为空';
+      } else {
+        csStatus.textContent = '✗ 同步失败：' + (j.error || '未知错误');
+      }
+    } catch (e) {
+      csStatus.textContent = '✗ 请求失败：' + e;
+    } finally {
+      btnClipSync.disabled = false;
+    }
+  };
 }
 consoleIn.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter') runConsole();

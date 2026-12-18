@@ -4,6 +4,16 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.1.0] - 2026-12-18
+
+### ✨ 新功能 / Added
+- **iPhone 单向剪贴板一键同步（手机 → 电脑）**：在 `8770` 网页控制台新增「📋 一键同步剪贴板（手机→电脑）」按钮，按需读取 iPhone 剪贴板并直接写入电脑系统剪贴板，支持直接 `Ctrl+V` 粘贴，避免后台轮询切屏打扰。
+
+### 📝 文档完善 / Docs
+- **补全 iPhone (Windows) 首次完整配置指南**：在 `SETUP_AND_AGENT.md` 中补充 iTunes 驱动、Node.js + `go-ios`、Sideloadly 签名安装 WDA、iPhone 开启开发者模式、信任开发者证书及 7 天续签完整 7 步流程。
+
+---
+
 ## [v1.0.0] - 2026-12-18
 
 ### ✨ 新功能 / Added

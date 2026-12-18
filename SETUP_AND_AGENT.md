@@ -10,7 +10,14 @@
 ### 1. 安装基础环境
 - **Python 3.10+**：前往 `https://www.python.org/downloads/` 下载安装（安装时务必勾选 **Add Python to PATH**）。
 - **安卓用户额外需要**：安装 Android Platform-Tools（`adb`）并把 `adb.exe` 所在目录加入系统环境变量 `PATH`；手机开启 **开发者选项 → USB 调试**（小米/OPPO/vivo 需同时开启 **USB 调试（安全设置）**）。
-- **iPhone 用户额外需要**：手机连接电脑并点击“信任此电脑”；首次触控驱动签名可使用 Sideloadly，按网页控制台提示操作即可。
+- **iPhone 用户（Windows 首次完整配置，必看）**：
+  1. **安装苹果驱动（iTunes）**：安装苹果官网版 iTunes（非微软商店版优先），插上 iPhone 后在手机上点击 **“信任此电脑”**。
+  2. **安装 Node.js 与 `go-ios`**：安装 Node.js 后，在终端执行 `npm install -g go-ios`（用于 iOS 17+ 隧道与开发者镜像挂载）。
+  3. **安装 Sideloadly**：前往 `https://sideloadly.io/` 下载安装 **Sideloadly**（用于给 WDA 触控驱动签名并安装到 iPhone）。
+  4. **手机开启“开发者模式”**：在 iPhone 打开 **设置 → 隐私与安全性 → 开发者模式**，开启并按提示重启手机。
+  5. **首次签名安装 WDA 触控驱动**：运行 `phone-harness.cmd fix-input`（或启动 `start-iphone.cmd` 后在网页点 **“修复触控”**），等自动拉起 **Sideloadly** 后填入 Apple ID 点击 **Start** 完成安装。
+  6. **手机信任开发者证书**：安装完成后，在 iPhone 打开 **设置 → 通用 → VPN 与设备管理**，点击你的 Apple ID 证书并选择 **“信任”**。
+  7. **7 天续签说明**：免费 Apple ID 签名有效期为 7 天，到期后再次运行 `phone-harness.cmd fix-input` 在 Sideloadly 点一次 **Start** 即可续签新的 7 天。
 
 ### 2. 一键安装 Python 依赖
 解压本文件夹到任意不含特殊符号的目录（例如 `D:\LinkTouch\`），**双击运行根目录的 `setup.cmd`**，等待提示 `[OK] Setup complete!` 即可。

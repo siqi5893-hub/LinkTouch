@@ -161,6 +161,32 @@ def _start_auto_swipe(min_sec: float = 6.0, max_sec: float = 14.0) -> dict:
         return dict(_AUTO_SWIPE_STATE)
 
 
+# One-way clipboard sync (iPhone -> PC). On iOS 16+, reading the system
+# pasteboard requires WDA to briefly come foreground, so we intentionally do
+# NOT poll in a background loop — instead we provide an instant one-click sync
+# that pulls iPhone clipboard text directly into the local PC clipboard.
+def _set_pc_clipboard(text: str) -> None:
+    if sys.platform == "win32":
+        subprocess.run(
+            ["clip.exe"],
+            input=text.encode("utf-16-le"),
+            check=True,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+    elif sys.platform == "darwin":
+        subprocess.run(["pbcopy"], input=text.encode("utf-8"), check=True)
+
+
+def _sync_phone_clipboard_once(client: WDAClient) -> dict:
+    with _action_slot():
+        text = client.get_clipboard()
+    if not text:
+        return {"ok": True, "empty": True, "preview": ""}
+    _set_pc_clipboard(text)
+    preview = text.replace("\r", " ").replace("\n", " ").strip()[:32]
+    return {"ok": True, "empty": False, "length": len(text), "preview": preview}
+
+
 # One phone gesture at a time: unlock() is a timed wake→swipe→type sequence,
 # and a tap/keystroke landing in the middle of it garbles both.
 _ACTION_LOCK = threading.Lock()
@@ -770,7 +796,7 @@ class Handler(BaseHTTPRequestHandler):
             f"http://localhost:{port}",
         ):
             return False
-        # "same-site" is loopback-port-crossing: the 灵触 LinkTouch Pro fleet
+        # "same-site" is loopback-port-crossing: the LinkTouch Pro fleet
         # dashboard (:8769) iframes this viewer, and 127.0.0.1:8769 ->
         # 127.0.0.1:8770 is same-site, not same-origin. A page served from
         # loopback is by definition local software, which could reach this
@@ -1129,6 +1155,8 @@ class Handler(BaseHTTPRequestHandler):
                                 float(payload.get("max_sec", 14.0)),
                             )
                         )
+            elif path == "/api/clip-sync":
+                self._json(_sync_phone_clipboard_once(self.client))
             elif path == "/api/tap":
                 with _human_gesture(self.client):
                     self.client.tap(float(payload["x"]), float(payload["y"]))
@@ -1484,7 +1512,7 @@ def _kill_stale_viewer() -> None:
             # NOT the process tree: the tunnel and the forwards are CHILDREN of
             # the launch.py that started them, so a tree kill here takes the
             # phone link down as a side effect of restarting the UI. Starting
-            # 灵触 LinkTouch while one was already open did exactly that (measured
+            # LinkTouch while one was already open did exactly that (measured
             # 2026-08-12: all 11 checks green, then tunnel + WDA dead seconds
             # later, with up() already past its "Already up" early return).
             # down() is what stops those, by their own pid files.
