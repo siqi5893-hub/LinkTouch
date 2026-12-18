@@ -33,12 +33,12 @@ def get(key: str, default: str | None = None) -> str | None:
 
 # ---- instance parameters ----------------------------------------------------
 # One phone on defaults is byte-identical to a pre-multi-device install. A
-# second instance (灵触 LinkTouch Pro fleet) overrides these via PROCESS ENV VARS,
+# second instance (SideTap Pro fleet) overrides these via PROCESS ENV VARS,
 # which win over .env by get()'s order, so .env stays the human's single-phone
 # file. Phone-side ports stay 8100/9100 (per-device USB namespace); only the
 # PC-side listen ports differ per instance.
-STATE_DIR = REPO_ROOT / (get("灵触 LinkTouch_STATE_DIR") or ".state")
-灵触 LinkTouch_UDID = get("灵触 LinkTouch_UDID")  # unset = first connected phone, as ever
+STATE_DIR = REPO_ROOT / (get("SIDETAP_STATE_DIR") or ".state")
+SIDETAP_UDID = get("SIDETAP_UDID")  # unset = first connected phone, as ever
 
 WDA_PORT = int(get("WDA_PORT", "8100") or "8100")
 MJPEG_PORT = int(get("MJPEG_PORT", "9100") or "9100")  # noqa: vulture

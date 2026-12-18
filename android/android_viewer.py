@@ -1,6 +1,6 @@
 """Local Chinese web viewer & control panel for Android (ADB + uiautomator2).
 
-Serves on http://127.0.0.1:8771 — completely independent of the iOS 灵触 LinkTouch
+Serves on http://127.0.0.1:8771 — completely independent of the iOS SideTap
 viewer (:8770), with its own live screen, click-to-tap, drag-to-swipe, Chinese
 text input, OCR text picker, app quick-launch chips, and Android doctor checks.
 """
@@ -195,7 +195,7 @@ HTML_PAGE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>灵触 LinkTouch Android 安卓控制台</title>
+<title>SideTap Android 安卓控制台</title>
 <style>
   :root {
     --bg:#101418; --panel:#1a2129; --panel2:#222b36; --line:#313b46;
@@ -315,7 +315,7 @@ HTML_PAGE = r"""<!doctype html>
 
   <div id="side">
     <div id="header">
-      <h1 style="font-size:17px;">灵触 LinkTouch</h1>
+      <h1 style="font-size:17px;">SideTap</h1>
       <span class="badge">Android 专属隧道</span>
       <span id="status-pill"><span id="status-dot" class="dot"></span><span id="status-text">正在自检…</span></span>
       <span id="device-brief"></span>
@@ -689,7 +689,7 @@ def serve(open_browser: bool = True) -> int:
     (STATE_DIR / "android_viewer.pid").write_text(str(os.getpid()), encoding="utf-8")
     server = _Server(("127.0.0.1", VIEWER_PORT), AndroidHandler)
     url = f"http://127.0.0.1:{VIEWER_PORT}"
-    print(f"灵触 LinkTouch Android Viewer: {url}  (Ctrl+C to stop)")
+    print(f"SideTap Android Viewer: {url}  (Ctrl+C to stop)")
     if open_browser:
         webbrowser.open(url)
     try:

@@ -1,6 +1,6 @@
 """Android phone control helpers over USB/Wi-Fi ADB + uiautomator2.
 
-Mirrors 灵触 LinkTouch's iOS `phone_harness.helpers` API so AI agents can drive
+Mirrors SideTap's iOS `phone_harness.helpers` API so AI agents can drive
 Android devices with the exact same mental model:
   - ocr() / compact() -> real accessibility UI tree with center pixel coords
   - tap(x, y) / tap_text("...") / long_press() / swipe() / scroll() / back()

@@ -51,7 +51,7 @@ async def _connect():
     from pymobiledevice3.lockdown import create_using_usbmux
     from pymobiledevice3.services.afc import AfcService
 
-    lockdown = await _aw(create_using_usbmux(serial=config.灵触 LinkTouch_UDID))
+    lockdown = await _aw(create_using_usbmux(serial=config.SIDETAP_UDID))
     return AfcService(lockdown=lockdown)
 
 

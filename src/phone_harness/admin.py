@@ -148,7 +148,7 @@ def _check_wda_responding():
                 "Put the phone on the Home Screen (click 'Restart link', or run: "
                 "phone-harness up) - that releases it, no restart needed. Video "
                 "feeds do this: TikTok's For You feed never answers iOS "
-                "accessibility requests, so 灵触 LinkTouch cannot drive that screen."
+                "accessibility requests, so SideTap cannot drive that screen."
             ),
         )
     return (
@@ -325,7 +325,7 @@ def notify_expiry() -> int:  # noqa: vulture  (dispatched by name from run.py)
         else "It cannot be renewed early. When input dies, Fix input + "
         "Sideloadly Start begins a fresh 7 days."
     )
-    shown = _toast(f"灵触 LinkTouch: WDA signature {when}", body)
+    shown = _toast(f"SideTap: WDA signature {when}", body)
     print(f"signature {when} — toast {'shown' if shown else 'FAILED to show'}")
     return 0 if shown else 1
 

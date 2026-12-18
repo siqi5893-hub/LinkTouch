@@ -70,17 +70,17 @@ def ios_path() -> str | None:
     npm_exe = Path(os.environ.get("APPDATA", "")) / "npm" / "ios.exe"
     if npm_exe.is_file():
         return str(npm_exe)
-    # The 灵触 LinkTouch.io one-line installer downloads go-ios here directly (no
+    # The sidetap.io one-line installer downloads go-ios here directly (no
     # Node/npm at all), so this is the only place ios.exe exists on a machine
     # set up that way.
     installer_exe = (
-        Path(os.environ.get("LOCALAPPDATA", "")) / "灵触 LinkTouch" / "bin" / "ios.exe"
+        Path(os.environ.get("LOCALAPPDATA", "")) / "SideTap" / "bin" / "ios.exe"
     )
     return str(installer_exe) if installer_exe.is_file() else None
 
 
 def pin_udid(args: list[str]) -> list[str]:
-    """Append --udid when this instance is pinned to one phone (灵触 LinkTouch_UDID).
+    """Append --udid when this instance is pinned to one phone (SIDETAP_UDID).
 
     The multi-device seam: unset (the default, every single-phone install)
     changes nothing. `list` stays global — the doctor and the fleet roster
@@ -90,7 +90,7 @@ def pin_udid(args: list[str]) -> list[str]:
     Read from config at CALL time so one process can never cache another
     instance's pin.
     """
-    udid = config.灵触 LinkTouch_UDID
+    udid = config.SIDETAP_UDID
     if not udid or not args or args[0] in ("list", "tunnel"):
         return args
     return [*args, f"--udid={udid}"]
@@ -697,8 +697,8 @@ def _spawn_loopback_forward(name: str, local_port: int, remote_port: int) -> int
         "--host",
         "127.0.0.1",
     ]
-    if config.灵触 LinkTouch_UDID:
-        cmd.extend(["--serial", config.灵触 LinkTouch_UDID])
+    if config.SIDETAP_UDID:
+        cmd.extend(["--serial", config.SIDETAP_UDID])
     cmd.extend([str(local_port), str(remote_port)])
     proc = subprocess.Popen(
         cmd,
@@ -719,9 +719,9 @@ def start_forwards() -> None:  # noqa: vulture  (called from admin.py/viewer.py,
 
 
 def current_udid() -> str | None:  # noqa: vulture  (used by signing.py)
-    """This instance's phone: the 灵触 LinkTouch_UDID pin, else the first connected."""
-    if config.灵触 LinkTouch_UDID:
-        return config.灵触 LinkTouch_UDID
+    """This instance's phone: the SIDETAP_UDID pin, else the first connected."""
+    if config.SIDETAP_UDID:
+        return config.SIDETAP_UDID
     try:
         udids = list_devices()
     except (DeviceError, subprocess.TimeoutExpired):

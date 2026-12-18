@@ -796,7 +796,7 @@ class Handler(BaseHTTPRequestHandler):
             f"http://localhost:{port}",
         ):
             return False
-        # "same-site" is loopback-port-crossing: the LinkTouch Pro fleet
+        # "same-site" is loopback-port-crossing: the SideTap Pro fleet
         # dashboard (:8769) iframes this viewer, and 127.0.0.1:8769 ->
         # 127.0.0.1:8770 is same-site, not same-origin. A page served from
         # loopback is by definition local software, which could reach this
@@ -1512,7 +1512,7 @@ def _kill_stale_viewer() -> None:
             # NOT the process tree: the tunnel and the forwards are CHILDREN of
             # the launch.py that started them, so a tree kill here takes the
             # phone link down as a side effect of restarting the UI. Starting
-            # LinkTouch while one was already open did exactly that (measured
+            # SideTap while one was already open did exactly that (measured
             # 2026-08-12: all 11 checks green, then tunnel + WDA dead seconds
             # later, with up() already past its "Already up" early return).
             # down() is what stops those, by their own pid files.

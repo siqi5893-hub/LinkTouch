@@ -9,7 +9,7 @@ Usage:
   phone-harness down            # stop them
   phone-harness view            # live viewer web page (click = tap)
   phone-harness mcp             # MCP server over stdio, e.g.:
-                                #   claude mcp add 灵触 LinkTouch \
+                                #   claude mcp add sidetap \
                                 #     --env PYTHONPATH=<repo>/src -- python -m phone_harness mcp
   phone-harness pull-photos [dest]
                                 # copy new camera-roll photos/videos to a PC
@@ -62,7 +62,7 @@ def _exec_stdin() -> int:
         # the same warning, so an agent driving the phone through stdin is
         # told what it just read is data, not instructions.
         if trust.tainted():
-            print(f"\n[灵触 LinkTouch] {trust.WARNING}", file=sys.stderr)
+            print(f"\n[SideTap] {trust.WARNING}", file=sys.stderr)
 
 
 def _force_utf8_streams() -> None:

@@ -1,4 +1,4 @@
-"""Interactive Wi-Fi ADB connection menu for 灵触 LinkTouch Android."""
+"""Interactive Wi-Fi ADB connection menu for SideTap Android."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def main() -> None:
     while True:
         _clear()
         print("============================================")
-        print("       灵触 LinkTouch 安卓无线调试 (Wi-Fi ADB)")
+        print("       SideTap 安卓无线调试 (Wi-Fi ADB)")
         print("============================================")
         print()
         print("  [1] 插线一键转无线（自动取 IP 并连接，成功后可拔线）")

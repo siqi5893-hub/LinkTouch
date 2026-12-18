@@ -1,7 +1,7 @@
 """MCP server: the agent helpers as native typed tools for any MCP client.
 
 Register (adjust the clone path):
-  claude mcp add 灵触 LinkTouch --env PYTHONPATH=<repo>/src -- python -m phone_harness mcp
+  claude mcp add sidetap --env PYTHONPATH=<repo>/src -- python -m phone_harness mcp
 lets a session drive the phone with typed tool calls instead of piping
 Python through stdin. stdio transport; needs the `mcp` package (<2).
 """
@@ -13,7 +13,7 @@ from mcp.server.fastmcp import FastMCP, Image
 from . import helpers, trust
 
 server = FastMCP(
-    "灵触 LinkTouch",
+    "sidetap",
     instructions=(
         "Drive the user's iPhone over USB. Coordinates are points (the same "
         "units ocr() returns), origin top-left. Call ocr() to read the screen, "
@@ -198,7 +198,7 @@ def _screen_after_failure() -> dict | None:
 # a decorated function. act() has no static caller: FastMCP invokes it.
 @server.tool()  # noqa: vulture  (reached only through the MCP tool registry)
 def act(steps: list[dict]) -> list[dict]:
-    """Run several 灵触 LinkTouch tools in one round trip, e.g. a tap-type-send
+    """Run several SideTap tools in one round trip, e.g. a tap-type-send
     sequence or three scrolls. Each step is {"tool": name, "args": {...}}
     using the other tools' names and arguments (screenshot excluded).
     Stops at the first failure; returns one {"tool", "ok", "result"|"error"}

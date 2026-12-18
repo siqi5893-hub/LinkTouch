@@ -73,24 +73,24 @@ def _noop(*_args) -> None:  # default progress sink
 
 
 def _pro_provider():
-    """The optional 灵触 LinkTouch-pro package, or None (open-source flow, untouched).
+    """The optional sidetap-pro package, or None (open-source flow, untouched).
 
-    Discovery is one .env key: 灵触 LinkTouch_PRO_PATH points at the private repo's
+    Discovery is one .env key: SIDETAP_PRO_PATH points at the private repo's
     src/. An import failure PRINTS to stderr and falls back - a pro user whose
     install broke should see why they are suddenly on 7-day signing - but never
     raises: the open core must work with no pro package anywhere near it.
     """
-    pro_path = config.get("灵触 LinkTouch_PRO_PATH")
+    pro_path = config.get("SIDETAP_PRO_PATH")
     if not pro_path:
         return None
     if pro_path not in sys.path:
         sys.path.insert(0, pro_path)
     try:
-        import 灵触 LinkTouch_pro
+        import sidetap_pro
     except Exception as exc:  # any import-time breakage, not just ImportError
-        print(f"灵触 LinkTouch-pro at {pro_path} failed to import: {exc}", file=sys.stderr)
+        print(f"sidetap-pro at {pro_path} failed to import: {exc}", file=sys.stderr)
         return None
-    return 灵触 LinkTouch_pro
+    return sidetap_pro
 
 
 # ---- Sideloadly developer identity -> .p12 ---------------------------------
@@ -449,8 +449,8 @@ def fix_input(  # noqa: vulture  (viewer worker + dispatched by name from run.py
         return {
             "ok": False,
             "step": "error",
-            "message": "灵触 LinkTouch-pro manages its own profile; run fix-input "
-            "without a profile argument (or remove 灵触 LinkTouch_PRO_PATH from .env).",
+            "message": "sidetap-pro manages its own profile; run fix-input "
+            "without a profile argument (or remove SIDETAP_PRO_PATH from .env).",
         }
 
     try:
@@ -469,7 +469,7 @@ def fix_input(  # noqa: vulture  (viewer worker + dispatched by name from run.py
                 # must NOT silently downgrade a pro user to 7-day signing.
                 ident = pro.identity_for(udid, progress)
             except Exception as exc:
-                return {"ok": False, "step": "error", "message": f"灵触 LinkTouch-pro: {exc}"}
+                return {"ok": False, "step": "error", "message": f"sidetap-pro: {exc}"}
 
         if ident is not None:
             p12_path, p12_password, data = ident
