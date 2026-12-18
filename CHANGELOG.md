@@ -4,6 +4,13 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.1.2] - 2026-12-18
+
+### 🛠 优化与文档 / Improved & Docs
+- **剪贴板免弹窗设置提醒**：在 iPhone 网页控制台剪贴板同步栏及 `SETUP_AND_AGENT.md` 中新增提示——建议在 iPhone **设置 → WebDriverAgentRunner → 从其他 App 粘贴** 改为 **「允许」**，避免 iOS 系统重复弹出粘贴询问框。
+
+---
+
 ## [v1.1.0] - 2026-12-18
 
 ### ✨ 新功能 / Added

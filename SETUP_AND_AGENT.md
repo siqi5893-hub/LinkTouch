@@ -17,7 +17,8 @@
   4. **手机开启“开发者模式”**：在 iPhone 打开 **设置 → 隐私与安全性 → 开发者模式**，开启并按提示重启手机。
   5. **首次签名安装 WDA 触控驱动**：运行 `phone-harness.cmd fix-input`（或启动 `start-iphone.cmd` 后在网页点 **“修复触控”**），等自动拉起 **Sideloadly** 后填入 Apple ID 点击 **Start** 完成安装。
   6. **手机信任开发者证书**：安装完成后，在 iPhone 打开 **设置 → 通用 → VPN 与设备管理**，点击你的 Apple ID 证书并选择 **“信任”**。
-  7. **7 天续签说明**：免费 Apple ID 签名有效期为 7 天，到期后再次运行 `phone-harness.cmd fix-input` 在 Sideloadly 点一次 **Start** 即可续签新的 7 天。
+  7. **开启免弹窗剪贴板同步（推荐）**：在 iPhone 打开 **设置 → WebDriverAgentRunner → 从其他 App 粘贴 → 改为「允许」**，之后使用网页“一键同步剪贴板（手机→电脑）”不再弹出系统询问框。
+  8. **7 天续签说明**：免费 Apple ID 签名有效期为 7 天，到期后再次运行 `phone-harness.cmd fix-input` 在 Sideloadly 点一次 **Start** 即可续签新的 7 天。
 
 ### 2. 一键安装 Python 依赖
 解压本文件夹到任意不含特殊符号的目录（例如 `D:\LinkTouch\`），**双击运行根目录的 `setup.cmd`**，等待提示 `[OK] Setup complete!` 即可。
