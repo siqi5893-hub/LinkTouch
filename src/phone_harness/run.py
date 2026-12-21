@@ -39,6 +39,11 @@ Fast single-line agent commands (no multiline Python needed):
   phone-harness clip-get                # print iPhone clipboard
   phone-harness clip-set <text>         # set iPhone clipboard
   phone-harness shot [path]             # save PNG screenshot
+  phone-harness smart-tap <text>        # memory-first tap with auto-correction
+  phone-harness stats                   # performance latency & success-rate report
+  phone-harness memory                  # list learned UI element coordinates
+  phone-harness skills                  # list saved reusable skills
+  phone-harness skill-run <name>        # replay a saved skill
 """
 
 from __future__ import annotations
@@ -238,6 +243,38 @@ def main(argv: list[str] | None = None) -> int:
         out = args[1] if len(args) >= 2 else str(config.REPO_ROOT / "tmp" / "shot.png")
         helpers.screenshot(out)
         print(out)
+        return 0
+    if cmd == "smart-tap" and len(args) >= 2:
+        import json
+        from . import engine
+
+        res = engine.smart_tap_ios(" ".join(args[1:]))
+        print(json.dumps(res, ensure_ascii=False))
+        return 0
+    if cmd == "stats":
+        import json
+        from . import engine
+
+        print(json.dumps(engine.get_stats(), indent=2, ensure_ascii=False))
+        return 0
+    if cmd == "memory":
+        import json
+        from . import engine
+
+        print(json.dumps(engine.list_memory(), indent=2, ensure_ascii=False))
+        return 0
+    if cmd == "skills":
+        import json
+        from . import engine
+
+        print(json.dumps(engine.list_skills(), indent=2, ensure_ascii=False))
+        return 0
+    if cmd == "skill-run" and len(args) >= 2:
+        import json
+        from . import engine
+
+        res = engine.run_skill(args[1])
+        print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
     if cmd in (None, "-"):
         return _exec_stdin()

@@ -4,6 +4,17 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.4.0] - 2026-12-21
+
+### ✨ 新功能 / Added
+- **操作记忆（Operation Memory）**：新增 `src/phone_harness/engine.py`（SQLite 零外部依赖），自动记录成功点击的 `(平台, 应用包名, 控件文本) → (坐标, 类型, 命中次数)`。
+- **自动纠错（Auto-Correction）**：新增双端 `smart_tap` / `android_smart_tap` 工具与 `phone-harness.cmd smart-tap` 命令；优先复用记忆坐标提速，若 App 更新导致按钮移位（点击后页面无变化），自动重新拉取 UI 树识别新坐标并刷新记忆。
+- **技能学习与回放（Skill Learning）**：新增 `save_skill`、`list_skills`、`run_skill`（及 CLI `skills` / `skill-run`），可将成功执行的连续动作保存为支持 `{param}` 参数替换的 JSON 技能一键回放。
+- **性能统计（Performance Stats）**：新增 `engine_stats` 与 `phone-harness.cmd stats`，自动统计各工具调用次数、成功率、平均/最大耗时（ms）、自动纠错次数与 Top 失败原因。
+- **双端 MCP 升级至 58 个原生工具**：全面整合上述 4 大智能引擎能力至统一 MCP Server。
+
+---
+
 ## [v1.3.1] - 2026-12-21
 
 ### 🛠 优化与修复 / Fixed

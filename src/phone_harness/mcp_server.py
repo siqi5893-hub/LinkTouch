@@ -12,7 +12,7 @@ import sys
 
 from mcp.server.fastmcp import FastMCP, Image
 
-from . import config, helpers, trust
+from . import config, engine, helpers, trust
 
 server = FastMCP(
     "linktouch",
@@ -341,6 +341,53 @@ def android_screenshot() -> Image:
     return Image(data=_ah().screenshot(), format="png")
 
 
+# ---- Intelligence Engine tools (Memory, Auto-Correction, Skills, Stats) ----
+@server.tool()
+def smart_tap(text: str, verify_change: bool = True) -> dict:
+    """Tap `text` on iPhone using Operation Memory first; auto-corrects and updates memory if UI shifted."""
+    return engine.smart_tap_ios(text, verify_change=verify_change)
+
+
+@server.tool()
+def android_smart_tap(text: str, verify_change: bool = True) -> dict:
+    """Tap `text` on Android using Operation Memory first; auto-corrects and updates memory if UI shifted."""
+    return engine.smart_tap_android(text, verify_change=verify_change)
+
+
+@server.tool()
+def engine_stats() -> dict:
+    """Performance stats: call counts, success rate, avg/max latency (ms), memory count, auto-heals, and top errors."""
+    return engine.get_stats()
+
+
+@server.tool()
+def engine_memory(platform: str | None = None, limit: int = 30) -> list[dict]:
+    """List learned UI element coordinates in Operation Memory (optional platform='ios'|'android')."""
+    return engine.list_memory(platform=platform, limit=limit)
+
+
+@server.tool()
+def save_skill(name: str, steps: list[dict] | None = None, description: str = "") -> dict:
+    """Save a sequence of steps (or recent successful actions) as a reusable parameterized skill."""
+    return engine.save_skill(name=name, steps=steps, description=description)
+
+
+@server.tool()
+def list_skills() -> list[dict]:
+    """List all saved reusable skills."""
+    return engine.list_skills()
+
+
+@server.tool()
+def run_skill(name: str, params: dict | None = None) -> list[dict]:
+    """Replay a saved reusable skill with optional `{param}` substitutions."""
+    return engine.run_skill(name=name, params=params, tool_map=_ACT_TOOLS)
+
+
+_ACT_TOOLS["smart_tap"] = smart_tap
+_ACT_TOOLS["android_smart_tap"] = android_smart_tap
+
+
 def _screen_after_failure() -> dict | None:
     """The screen the failing step was looking at, when it is already cached.
 
@@ -377,9 +424,26 @@ def act(steps: list[dict]) -> list[dict]:
         if fn is None:
             out.append({"tool": name, "ok": False, "error": f"unknown tool: {name!r}"})
             break
+        import time as _time
+
+        t0 = _time.perf_counter()
         try:
             result = fn(**(step.get("args") or {}))
+            engine.record_perf(
+                "android" if str(name).startswith("android_") else "ios",
+                str(name),
+                (_time.perf_counter() - t0) * 1000.0,
+                True,
+                args=step.get("args") or {},
+            )
         except Exception as exc:
+            engine.record_perf(
+                "android" if str(name).startswith("android_") else "ios",
+                str(name),
+                (_time.perf_counter() - t0) * 1000.0,
+                False,
+                error=str(exc),
+            )
             entry = {"tool": name, "ok": False, "error": str(exc)}
             screen = _screen_after_failure()
             if screen is not None:

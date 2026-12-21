@@ -57,7 +57,7 @@ class LinkTouchApp:
         ).pack(side="left")
         tk.Label(
             header,
-            text="v1.3.1  |  iOS + Android 双端真机控制台",
+            text="v1.4.0  |  iOS + Android 双端真机控制台",
             font=("Microsoft YaHei UI", 10),
             fg="#8b949e",
             bg="#0d1117",
