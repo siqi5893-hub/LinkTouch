@@ -38,7 +38,7 @@
 ### 快速上手（懒人推荐：直接双击 `LinkTouch.exe`）
 
 #### 方式一：下载带图标的桌面图形启动器（最省事）
-1. 前往本仓库右侧 [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) 下载 **`LinkTouch-v1.3.0-Windows.zip`** 并解压；
+1. 前往本仓库右侧 [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) 下载 **`LinkTouch-v1.3.1-Windows.zip`** 并解压；
 2. 直接双击根目录带图标的 **`LinkTouch.exe`**，在图形界面中一键点击：
    - **⚙ 一键安装 Python 依赖** → **🔌 一键注册双端 MCP**
    - **▶ 启动 iPhone 控制台 (`8770`)** / **▶ 启动安卓控制台 (`8771`)** / **📶 Wi-Fi 无线调试**
@@ -119,7 +119,7 @@
 ### Quick Start
 
 #### Option 1: Desktop GUI Launcher (Recommended)
-1. Download **`LinkTouch-v1.3.0-Windows.zip`** from [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) and extract it.
+1. Download **`LinkTouch-v1.3.1-Windows.zip`** from [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) and extract it.
 2. Double-click **`LinkTouch.exe`** for one-click iPhone/Android live viewers, Wi-Fi debugging, dependency setup, and MCP registration.
 
 #### Option 2: CLI Setup

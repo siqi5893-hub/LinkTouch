@@ -4,6 +4,14 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.3.1] - 2026-12-21
+
+### 🛠 优化与修复 / Fixed
+- **修复重复弹出网页标签**：移除 `LinkTouch.exe` 启动器中重复的 `webbrowser.open()` 调用，点击启动按钮后仅由底层服务打开一次浏览器标签页。
+- **统一网页标签页品牌名**：将 iPhone（`8770`）与安卓（`8771`）网页控制台标签页标题及页面抬头全部统一为 **灵触 LinkTouch**。
+
+---
+
 ## [v1.3.0] - 2026-12-21
 
 ### ✨ 新功能 / Added

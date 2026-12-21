@@ -57,7 +57,7 @@ class LinkTouchApp:
         ).pack(side="left")
         tk.Label(
             header,
-            text="v1.3.0  |  iOS + Android 双端真机控制台",
+            text="v1.3.1  |  iOS + Android 双端真机控制台",
             font=("Microsoft YaHei UI", 10),
             fg="#8b949e",
             bg="#0d1117",
@@ -183,8 +183,7 @@ class LinkTouchApp:
             cwd=str(APP_ROOT),
             creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
         )
-        self.root.after(2200, lambda: webbrowser.open("http://127.0.0.1:8770"))
-        self.log("已拉起服务，浏览器将自动打开 http://127.0.0.1:8770")
+        self.log("已拉起服务，就绪后会自动打开 http://127.0.0.1:8770")
 
     def start_android(self) -> None:
         script = self._resolve_script("start-android.cmd")
@@ -194,8 +193,7 @@ class LinkTouchApp:
             cwd=str(APP_ROOT),
             creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
         )
-        self.root.after(1500, lambda: webbrowser.open("http://127.0.0.1:8771"))
-        self.log("已拉起服务，浏览器将自动打开 http://127.0.0.1:8771")
+        self.log("已拉起服务，就绪后会自动打开 http://127.0.0.1:8771")
 
     def open_terminal(self, script_name: str, label: str) -> None:
         script = self._resolve_script(script_name)
