@@ -21,6 +21,24 @@ Usage:
   phone-harness notify-expiry [--install | --uninstall]
                                 # toast when the 7-day signature is <36h from
                                 # expiry; --install adds a daily 10:00 check
+
+Fast single-line agent commands (no multiline Python needed):
+  phone-harness ocr                     # compact visible UI tree with points coords
+  phone-harness find <text>             # find matching elements
+  phone-harness app                     # foreground app info
+  phone-harness open <app>              # launch app by name/alias/bundleId
+  phone-harness close <app>             # close app
+  phone-harness tap <x> <y>             # tap points coordinate
+  phone-harness tap-text <text>         # tap element by visible text
+  phone-harness long-press <x> <y> [s]  # long press
+  phone-harness swipe <x1> <y1> <x2> <y2> [s]
+  phone-harness scroll [down|up|left|right]
+  phone-harness back                    # iOS left-edge swipe back
+  phone-harness home                    # press Home button
+  phone-harness type <text>             # type text into focused field
+  phone-harness clip-get                # print iPhone clipboard
+  phone-harness clip-set <text>         # set iPhone clipboard
+  phone-harness shot [path]             # save PNG screenshot
 """
 
 from __future__ import annotations
@@ -145,6 +163,81 @@ def main(argv: list[str] | None = None) -> int:
         return admin.notify_expiry()
     if cmd in ("help", "--help", "-h"):
         print(__doc__)
+        return 0
+    if cmd == "ocr":
+        for row in helpers.compact(helpers.ocr()):
+            print(f"{row['text']!r} ({row['x']}, {row['y']}) [{row['type']}]")
+        return 0
+    if cmd == "find" and len(args) >= 2:
+        for row in helpers.compact(helpers.find_text(" ".join(args[1:]))):
+            print(f"{row['text']!r} ({row['x']}, {row['y']}) [{row['type']}]")
+        return 0
+    if cmd == "app":
+        import json
+
+        print(json.dumps(helpers.current_app(), ensure_ascii=False))
+        return 0
+    if cmd == "open" and len(args) >= 2:
+        helpers.open_app(" ".join(args[1:]))
+        print(f"Opened {' '.join(args[1:])}")
+        return 0
+    if cmd == "close" and len(args) >= 2:
+        helpers.close_app(" ".join(args[1:]))
+        print(f"Closed {' '.join(args[1:])}")
+        return 0
+    if cmd == "tap" and len(args) >= 3:
+        helpers.tap(float(args[1]), float(args[2]))
+        print(f"Tapped ({args[1]}, {args[2]})")
+        return 0
+    if cmd == "tap-text" and len(args) >= 2:
+        target = " ".join(args[1:])
+        el = helpers.tap_text(target)
+        print(f"Tapped {target!r} -> {el}")
+        return 0
+    if cmd == "long-press" and len(args) >= 3:
+        sec = float(args[3]) if len(args) >= 4 else 1.0
+        helpers.long_press(float(args[1]), float(args[2]), seconds=sec)
+        print(f"Long-pressed ({args[1]}, {args[2]}) for {sec}s")
+        return 0
+    if cmd == "swipe" and len(args) >= 5:
+        sec = float(args[5]) if len(args) >= 6 else 0.3
+        helpers.swipe(
+            float(args[1]),
+            float(args[2]),
+            float(args[3]),
+            float(args[4]),
+            seconds=sec,
+        )
+        print("Swiped")
+        return 0
+    if cmd == "scroll":
+        direction = args[1] if len(args) >= 2 else "down"
+        helpers.scroll(direction)
+        print(f"Scrolled {direction}")
+        return 0
+    if cmd == "back":
+        helpers.back()
+        print("Back")
+        return 0
+    if cmd == "home":
+        helpers.press_home()
+        print("Home")
+        return 0
+    if cmd == "type" and len(args) >= 2:
+        helpers.type_text(" ".join(args[1:]))
+        print("Typed")
+        return 0
+    if cmd == "clip-get":
+        print(helpers.get_clipboard())
+        return 0
+    if cmd == "clip-set" and len(args) >= 2:
+        helpers.set_clipboard(" ".join(args[1:]))
+        print("Clipboard updated")
+        return 0
+    if cmd == "shot":
+        out = args[1] if len(args) >= 2 else str(config.REPO_ROOT / "tmp" / "shot.png")
+        helpers.screenshot(out)
+        print(out)
         return 0
     if cmd in (None, "-"):
         return _exec_stdin()

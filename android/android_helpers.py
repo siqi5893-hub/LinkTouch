@@ -640,9 +640,66 @@ if __name__ == "__main__":
     elif cmd == "ocr":
         for row in compact(ocr()):
             print(f"{row['text']!r} ({row['x']}, {row['y']}) [{row['type']}]")
+    elif cmd == "find" and len(sys.argv) >= 3:
+        for row in compact(find_text(" ".join(sys.argv[2:]))):
+            print(f"{row['text']!r} ({row['x']}, {row['y']}) [{row['type']}]")
+    elif cmd == "app":
+        import json
+
+        print(json.dumps(current_app(), ensure_ascii=False))
     elif cmd == "open" and len(sys.argv) >= 3:
-        open_app(sys.argv[2])
-        print(f"Opened {sys.argv[2]}")
+        open_app(" ".join(sys.argv[2:]))
+        print(f"Opened {' '.join(sys.argv[2:])}")
+    elif cmd == "close" and len(sys.argv) >= 3:
+        close_app(" ".join(sys.argv[2:]))
+        print(f"Closed {' '.join(sys.argv[2:])}")
+    elif cmd == "tap" and len(sys.argv) >= 4:
+        tap(float(sys.argv[2]), float(sys.argv[3]))
+        print(f"Tapped ({sys.argv[2]}, {sys.argv[3]})")
+    elif cmd == "tap-text" and len(sys.argv) >= 3:
+        target = " ".join(sys.argv[2:])
+        el = tap_text(target)
+        print(f"Tapped {target!r} -> ({el['x']}, {el['y']})")
+    elif cmd == "long-press" and len(sys.argv) >= 4:
+        sec = float(sys.argv[4]) if len(sys.argv) >= 5 else 1.0
+        long_press(float(sys.argv[2]), float(sys.argv[3]), seconds=sec)
+        print(f"Long-pressed ({sys.argv[2]}, {sys.argv[3]}) for {sec}s")
+    elif cmd == "swipe" and len(sys.argv) >= 6:
+        sec = float(sys.argv[6]) if len(sys.argv) >= 7 else 0.3
+        swipe(
+            float(sys.argv[2]),
+            float(sys.argv[3]),
+            float(sys.argv[4]),
+            float(sys.argv[5]),
+            seconds=sec,
+        )
+        print("Swiped")
+    elif cmd == "scroll":
+        direction = sys.argv[2] if len(sys.argv) >= 3 else "down"
+        scroll(direction)
+        print(f"Scrolled {direction}")
+    elif cmd == "back":
+        back()
+        print("Back")
+    elif cmd == "home":
+        press_home()
+        print("Home")
+    elif cmd == "recent":
+        recent_apps()
+        print("Recent apps")
+    elif cmd == "type" and len(sys.argv) >= 3:
+        type_text(" ".join(sys.argv[2:]))
+        print("Typed")
+    elif cmd == "clip-get":
+        print(get_clipboard())
+    elif cmd == "clip-set" and len(sys.argv) >= 3:
+        set_clipboard(" ".join(sys.argv[2:]))
+        print("Clipboard updated")
+    elif cmd == "shot":
+        default_shot = str(Path(__file__).resolve().parents[1] / "tmp" / "android_shot.png")
+        out = sys.argv[2] if len(sys.argv) >= 3 else default_shot
+        screenshot(out)
+        print(out)
     elif cmd == "wifi":
         port = int(sys.argv[2]) if len(sys.argv) >= 3 else 5555
         try:
@@ -671,5 +728,8 @@ if __name__ == "__main__":
     else:
         print(
             "Usage: android-harness.cmd "
-            "[doctor | devices | ocr | open <app> | wifi [port] | wifi-pair <ip:port> <code> | wifi-connect <ip:port> | wifi-disconnect]"
+            "[doctor | devices | ocr | find <text> | app | open <app> | close <app> | "
+            "tap <x> <y> | tap-text <text> | long-press <x> <y> [s] | swipe <x1> <y1> <x2> <y2> [s] | "
+            "scroll [down|up|left|right] | back | home | recent | type <text> | clip-get | clip-set <text> | shot [path] | "
+            "wifi [port] | wifi-pair <ip:port> <code> | wifi-connect <ip:port> | wifi-disconnect]"
         )

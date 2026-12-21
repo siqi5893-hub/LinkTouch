@@ -32,7 +32,8 @@
   - iPhone 控制台：`http://127.0.0.1:8770`（支持点击/拖动/键盘输入、剪贴板与图片提取、一键无限自动刷视频且操控自动暂停）。
   - 安卓控制台：`http://127.0.0.1:8771`（支持实时投屏、右键返回、中文输入、一键启动常用应用）。
 - **安卓 Wi-Fi 无线调试**：内置 `android-wifi.cmd`，支持“插线一键转无线”与 Android 11+ 配对码纯无线连接，拔掉数据线照样稳定使用。
-- **统一 AI 智能体操控 API & MCP Server**：iOS 与安卓提供同名核心接口（`ocr()`、`compact()`、`tap()`、`tap_text()`、`swipe()`、`type_text()`、`open_app()` 等），开箱即用。
+- **统一 AI 智能体操控 API & 双端 MCP Server**：单个 MCP Server 同时暴露 **51 个 iOS + Android 原生工具**（无前缀为 iPhone，`android_*` 为安卓），内置 `register-mcp.cmd` 一键注册到 **Codex / Claude Code / Cursor**，无需走缓慢的桌面鼠标 Computer Use。
+- **极速单行 CLI 命令**：`phone-harness.cmd` 与 `android-harness.cmd` 均支持 `ocr`、`find`、`open`、`tap`、`tap-text`、`scroll`、`type` 等单行命令，专为终端 Agent 优化。
 
 ### 快速上手（2 分钟）
 
@@ -56,8 +57,8 @@
 
 ### AI Agent / MCP 接入
 
-- **方式 A（推荐）**：用 Antigravity / Cursor / Claude Code 打开本项目目录，让 Agent 先阅读 `AGENTS.md` 即可直接调用 Python API 操控手机。
-- **方式 B（MCP Server）**：在 AI 客户端的 `mcp_config.json` 中添加（将 `D:\\LinkTouch` 替换为实际路径）：
+- **方式 A：一键注册双端 MCP Server（强烈推荐，比鼠标 Computer Use 快 5～10 倍）**
+  直接双击或运行根目录的 **`register-mcp.cmd`**，会自动生成项目 `.mcp.json` 并注册到本机已安装的 **OpenAI Codex CLI、Claude Code、Cursor**。也可手动添加到 `mcp_config.json`：
 
 ```json
 {
@@ -72,6 +73,16 @@
   }
 }
 ```
+
+- **方式 B：极速单行 CLI / 读取 `AGENTS.md`**
+  终端 Agent 可直接执行单行命令（iOS 用 `phone-harness.cmd`，安卓用 `android-harness.cmd`）：
+  ```bat
+  phone-harness.cmd ocr
+  phone-harness.cmd open 淘宝
+  phone-harness.cmd tap-text 搜索
+  android-harness.cmd ocr
+  android-harness.cmd tap-text 设置
+  ```
 
 ### 更多文档
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
@@ -95,7 +106,7 @@
   - **iPhone Viewer** (`http://127.0.0.1:8770`): Live screen, click/drag/type, clipboard & image extraction, and an auto-swipe toggle that pauses automatically upon human interaction.
   - **Android Viewer** (`http://127.0.0.1:8771`): Live screen, right-click back, quick app launcher, and text input.
 - **Wireless Android Debugging (Wi-Fi ADB)**: Built-in interactive menu (`android-wifi.cmd`) supporting both one-click USB-to-Wi-Fi (`adb tcpip 5555`) and Android 11+ wireless pairing.
-- **Unified Agent API & MCP Server**: Consistent accessibility-tree perception (`ocr()`, `compact()`) and actions (`tap()`, `tap_text()`, `swipe()`, `type_text()`, `open_app()`) across iOS and Android.
+- **Unified Dual-Platform MCP Server & Fast Single-Line CLI**: A single MCP server exposes **51 native iOS + Android tools** (unprefixed for iPhone, `android_*` for Android). Run `register-mcp.cmd` to register automatically with **OpenAI Codex CLI, Claude Code, and Cursor**, bypassing slow desktop Computer Use. Both `phone-harness.cmd` and `android-harness.cmd` also support fast single-line commands (`ocr`, `find`, `open`, `tap`, `tap-text`, `scroll`, `type`).
 
 ### Quick Start
 

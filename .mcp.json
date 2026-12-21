@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "linktouch": {
+      "command": "py",
+      "args": [
+        "-m",
+        "phone_harness",
+        "mcp"
+      ],
+      "env": {
+        "PYTHONPATH": "./src"
+      }
+    }
+  }
+}

@@ -4,6 +4,15 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.2.0] - 2026-12-21
+
+### ✨ 新功能 / Added
+- **双端统一 MCP Server（iOS + Android 共 51 个原生工具）**：在 `phone_harness.mcp_server` 中并入完整的 `android_*` 原生工具集（`android_ocr`、`android_tap`、`android_tap_text`、`android_type_text`、`android_open_app`、`android_screenshot` 等 20 个工具），并支持通过 `act()` 单次往返批量执行双端动作。
+- **一键注册 MCP 脚本（`register-mcp.cmd`）**：自动生成项目 `.mcp.json` 并一键将 `linktouch` MCP Server 注册进本机已安装的 **OpenAI Codex CLI**、**Claude Code** 和 **Cursor**，让 Agent 直接走毫秒级底层无障碍树控制而非慢速桌面鼠标 Computer Use。
+- **iOS 与安卓单行极速 CLI 命令**：为 `phone-harness.cmd` 与 `android-harness.cmd` 补齐对齐的单行原子命令（`ocr`、`find`、`app`、`open`、`close`、`tap`、`tap-text`、`long-press`、`swipe`、`scroll`、`back`、`home`、`type`、`clip-get`、`clip-set`、`shot`），方便终端 Agent 单行直调。
+
+---
+
 ## [v1.1.2] - 2026-12-18
 
 ### 🛠 优化与文档 / Improved & Docs

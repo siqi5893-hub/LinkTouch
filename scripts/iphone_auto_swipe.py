@@ -1,8 +1,8 @@
 """iPhone 自动刷短视频脚本（基于 灵触 LinkTouch / WDA，仅执行自然上滑切视频）。
 
 用法：
-  py <安装目录>\scripts\iphone_auto_swipe.py
-  py <安装目录>\scripts\iphone_auto_swipe.py --min 5 --max 12 --count 50
+  py scripts/iphone_auto_swipe.py
+  py scripts/iphone_auto_swipe.py --min 5 --max 12 --count 50
 """
 
 from __future__ import annotations

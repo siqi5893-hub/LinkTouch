@@ -31,15 +31,15 @@
 
 ---
 
-## 二、如何让 AI Agent 接入灵触（Antigravity / Cursor / Claude Code / Codex）
+## 二、如何让 AI Agent 接入灵触（Codex / Claude Code / Cursor / Antigravity）
 
-### 方式 A：直接让 Agent 读取本目录的 `AGENTS.md`（最简单、推荐）
-1. 用你的 AI 编程工具（如 Antigravity、Cursor、Claude Code）打开解压后的 `灵触-LinkTouch` 文件夹作为工作区；
-2. 告诉 Agent：**“请先阅读本目录的 `AGENTS.md`，然后帮我操控手机……”**
-3. Agent 会自动调用 `phone_harness`（iPhone）或 `android_helpers`（安卓）完成读屏、点击、输入、打开 App 等操作。
+### 方式 A：一键注册双端 MCP Server（强烈推荐，彻底告别慢速鼠标 Computer Use）
+双击运行根目录的 **`register-mcp.cmd`**（或执行 `py scripts\register_mcp.py`）：
+- 自动生成项目级 `.mcp.json`；
+- 自动检测并注册到 **OpenAI Codex CLI**（`codex mcp add linktouch`）、**Claude Code**、**Cursor**；
+- 同一个 MCP Server 同时提供 **iPhone 工具**（无前缀，如 `ocr`、`tap_text`、`open_app`）与 **安卓工具**（`android_*`，如 `android_ocr`、`android_tap_text`、`android_open_app`），并支持 `act(steps=[...])` 单次往返批量执行。
 
-### 方式 B：作为 MCP Server 接入（支持所有 MCP 客户端）
-在你的 AI 客户端的 `mcp_config.json`（或 MCP 设置页）中添加以下配置（将 `D:\\LinkTouch` 替换为你实际解压的路径）：
+若需手动粘贴到其他客户端的 `mcp_config.json`（将 `D:\\LinkTouch` 替换为实际解压路径）：
 
 ```json
 {
@@ -55,7 +55,25 @@
 }
 ```
 
-保存并重启 AI 客户端后，Agent 即可直接获得手机感知与操控工具。
+### 方式 B：极速单行 CLI 命令（专为终端 Agent 优化）
+无需拼多行 Python 脚本，直接单行命令即可读写屏幕与操控双端：
+```bat
+:: iPhone 单行极速命令
+phone-harness.cmd ocr
+phone-harness.cmd find 搜索
+phone-harness.cmd open 淘宝
+phone-harness.cmd tap-text 搜索
+phone-harness.cmd scroll down
+
+:: 安卓单行极速命令
+android-harness.cmd ocr
+android-harness.cmd open 微信
+android-harness.cmd tap-text 通讯录
+android-harness.cmd type 你好
+```
+
+### 方式 C：让 Agent 读取 `AGENTS.md` 调用 Python API
+用 AI 编程工具打开本项目目录作为工作区，让 Agent 阅读 `AGENTS.md` 即可直接调用 `phone_harness.helpers` 或 `android_helpers`。
 
 ---
 
