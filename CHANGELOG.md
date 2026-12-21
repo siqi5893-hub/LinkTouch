@@ -4,6 +4,14 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.3.0] - 2026-12-21
+
+### ✨ 新功能 / Added
+- **带专属图标的 Windows 图形启动器（`LinkTouch.exe`）**：新增深色桌面图形控制台（`scripts/launcher_gui.py`）及多尺寸专属图标 `assets/linktouch.ico`，一键整合 iPhone/安卓投屏启停、环境自检、修复 7 天签名、安卓无线调试、一键装依赖与一键注册双端 MCP，彻底告别翻找多个 `.cmd` 脚本。
+- **开箱即用 Release 懒人包**：GitHub Releases 直接提供预编译 `LinkTouch-v1.3.0-Windows.zip`（含 `LinkTouch.exe`）与独立 `LinkTouch.exe` 下载附件。
+
+---
+
 ## [v1.2.0] - 2026-12-21
 
 ### ✨ 新功能 / Added

@@ -35,7 +35,15 @@
 - **统一 AI 智能体操控 API & 双端 MCP Server**：单个 MCP Server 同时暴露 **51 个 iOS + Android 原生工具**（无前缀为 iPhone，`android_*` 为安卓），内置 `register-mcp.cmd` 一键注册到 **Codex / Claude Code / Cursor**，无需走缓慢的桌面鼠标 Computer Use。
 - **极速单行 CLI 命令**：`phone-harness.cmd` 与 `android-harness.cmd` 均支持 `ocr`、`find`、`open`、`tap`、`tap-text`、`scroll`、`type` 等单行命令，专为终端 Agent 优化。
 
-### 快速上手（2 分钟）
+### 快速上手（懒人推荐：直接双击 `LinkTouch.exe`）
+
+#### 方式一：下载带图标的桌面图形启动器（最省事）
+1. 前往本仓库右侧 [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) 下载 **`LinkTouch-v1.3.0-Windows.zip`** 并解压；
+2. 直接双击根目录带图标的 **`LinkTouch.exe`**，在图形界面中一键点击：
+   - **⚙ 一键安装 Python 依赖** → **🔌 一键注册双端 MCP**
+   - **▶ 启动 iPhone 控制台 (`8770`)** / **▶ 启动安卓控制台 (`8771`)** / **📶 Wi-Fi 无线调试**
+
+#### 方式二：手动命令行启动
 
 #### 1. 环境准备
 - 安装 **Python 3.10+**（安装时勾选 `Add Python to PATH`）。
@@ -110,6 +118,11 @@
 
 ### Quick Start
 
+#### Option 1: Desktop GUI Launcher (Recommended)
+1. Download **`LinkTouch-v1.3.0-Windows.zip`** from [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) and extract it.
+2. Double-click **`LinkTouch.exe`** for one-click iPhone/Android live viewers, Wi-Fi debugging, dependency setup, and MCP registration.
+
+#### Option 2: CLI Setup
 1. **Prerequisites**
    - Install **Python 3.10+** (check *Add Python to PATH*).
    - **Android**: Install Android Platform-Tools (`adb` on `PATH`) and enable **USB Debugging** (Xiaomi/OPPO/vivo also require **USB Debugging (Security Settings)**).
