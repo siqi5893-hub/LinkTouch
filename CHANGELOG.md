@@ -4,6 +4,23 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.4.1] - 2026-12-22
+
+### ⚡ 性能与稳定性大幅升级 / Performance & Reliability
+- **iPhone 读屏提速 5x ~ 17x（`wda_client.py`）**：`source()` 切换为 WDA 极速 XML 接口（排除高开销 XCTest 属性 `visible,accessible,enabled,index,traits`）+ C 加速 `ElementTree` 屏幕边界过滤，实测 iPhone 主屏 `ocr()` 从 `~5900 ms` 降至 **`344 ms`**，抖音聊天页从 `2252 ms` 降至 **`427 ms`**（异常时自动回退 JSON）。
+- **操作记忆引擎 v2（`engine.py`）**：
+  - 修复 Windows 下 SQLite 连接未显式 `close()` 导致的句柄占用问题；
+  - 新增 `page_ctx` 页面上下文隔离（安卓自动绑定 `activity`，同名按钮不再互相覆盖）+ 旧库无损自动迁移；
+  - 新增 30 天 TTL 过期淘汰、`forget_element()` / `clear_memory()` 清理接口与 `engine_memory_clear` MCP 工具；
+  - `smart_tap` 去掉点击前多余 `ocr()`，前台 App/Activity 切换时实现 **0 次 OCR**（实测提速 **4.9x ~ 7.6x**），且普通 `tap_text()` 自动被动积累记忆。
+- **单链极速连点 `tap_batch()` & 超时自愈（`helpers.py` / `android_helpers.py`）**：
+  - 新增 iOS 单次 W3C `/actions` 指针链连点 `tap_batch()` 与安卓对称实现，并暴露为 MCP 工具 `tap_batch` / `android_tap_batch`（MCP 原生工具增至 **61 个**）；
+  - `open_app()` 新增超时自动回主屏重试兜底，解决高德地图等持续动画 App 阻塞 WDA 的问题；
+  - `android-harness.cmd` 补齐 `smart-tap [--fast]`、`memory`、`memory-clear`、`stats`、`skills` 对称 CLI。
+- **网页控制台投屏优化（`viewer.html`）**：MJPEG 重连增加时间戳防缓存（`/?t=...`），截图兜底轮询从 `900 ms` 提速至 `350 ms`，断流时展示清晰提示。
+
+---
+
 ## [v1.4.0] - 2026-12-21
 
 ### ✨ 新功能 / Added

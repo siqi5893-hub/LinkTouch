@@ -302,8 +302,26 @@ def screenshot(path: str | None = None) -> bytes:
     return data
 
 
+_LAST_SCREEN: list[dict[str, Any]] | None = None
+
+
+def cached_screen() -> list[dict[str, Any]] | None:
+    """Return the most recent ocr() rows without hitting the device again."""
+    return _LAST_SCREEN
+
+
+def _load_engine():
+    src_dir = str(Path(__file__).resolve().parents[1] / "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+    from phone_harness import engine
+
+    return engine
+
+
 def ocr() -> list[dict[str, Any]]:
     """Parse Android accessibility hierarchy into flat elements with center pixel coords."""
+    global _LAST_SCREEN
     xml_str = connect().dump_hierarchy(compressed=False)
     root = ET.fromstring(xml_str)
     rows: list[dict[str, Any]] = []
@@ -331,6 +349,7 @@ def ocr() -> list[dict[str, Any]]:
                 "rect": {"x": x1, "y": y1, "width": w, "height": h},
             }
         )
+    _LAST_SCREEN = rows
     return rows
 
 
@@ -390,12 +409,38 @@ def tap(x: float, y: float) -> None:
     connect().click(int(round(x)), int(round(y)))
 
 
-def tap_text(query: str, index: int = 0) -> dict[str, Any]:
+def tap_batch(points: list[tuple[float, float]], gap_s: float = 0.05) -> int:
+    """Execute a rapid burst of pixel taps on Android."""
+    if not points:
+        return 0
+    d = connect()
+    for i, (x, y) in enumerate(points):
+        d.click(int(round(x)), int(round(y)))
+        if gap_s > 0 and i + 1 < len(points):
+            time.sleep(gap_s)
+    return len(points)
+
+
+def tap_text(query: str, index: int = 0, remember: bool = True) -> dict[str, Any]:
     hits = find_text(query)
     if not hits:
         raise RuntimeError(f"Text {query!r} not found on screen.")
     target = hits[min(index, len(hits) - 1)]
     tap(target["x"], target["y"])
+    if remember and index == 0:
+        try:
+            cur = current_app() or {}
+            _load_engine().remember_element(
+                "android",
+                cur.get("package") or "unknown",
+                query,
+                target["x"],
+                target["y"],
+                target.get("type", ""),
+                page_ctx=cur.get("activity") or "",
+            )
+        except Exception:
+            pass
     return target
 
 
@@ -700,6 +745,34 @@ if __name__ == "__main__":
         out = sys.argv[2] if len(sys.argv) >= 3 else default_shot
         screenshot(out)
         print(out)
+    elif cmd == "smart-tap" and len(sys.argv) >= 3:
+        import json
+
+        rest = sys.argv[2:]
+        fast = False
+        if rest and rest[0] == "--fast":
+            fast = True
+            rest = rest[1:]
+        res = _load_engine().smart_tap_android(" ".join(rest), verify_change=not fast)
+        print(json.dumps(res, ensure_ascii=False))
+    elif cmd == "memory":
+        import json
+
+        print(json.dumps(_load_engine().list_memory(platform="android"), indent=2, ensure_ascii=False))
+    elif cmd == "memory-clear":
+        import json
+
+        app_id = sys.argv[2] if len(sys.argv) >= 3 else None
+        deleted = _load_engine().clear_memory(platform="android", app_id=app_id)
+        print(json.dumps({"deleted": deleted, "platform": "android", "app_id": app_id}, ensure_ascii=False))
+    elif cmd == "stats":
+        import json
+
+        print(json.dumps(_load_engine().get_stats(), indent=2, ensure_ascii=False))
+    elif cmd == "skills":
+        import json
+
+        print(json.dumps(_load_engine().list_skills(), indent=2, ensure_ascii=False))
     elif cmd == "wifi":
         port = int(sys.argv[2]) if len(sys.argv) >= 3 else 5555
         try:

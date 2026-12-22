@@ -248,7 +248,12 @@ def main(argv: list[str] | None = None) -> int:
         import json
         from . import engine
 
-        res = engine.smart_tap_ios(" ".join(args[1:]))
+        rest = args[1:]
+        fast = False
+        if rest and rest[0] == "--fast":
+            fast = True
+            rest = rest[1:]
+        res = engine.smart_tap_ios(" ".join(rest), verify_change=not fast)
         print(json.dumps(res, ensure_ascii=False))
         return 0
     if cmd == "stats":
@@ -261,7 +266,16 @@ def main(argv: list[str] | None = None) -> int:
         import json
         from . import engine
 
-        print(json.dumps(engine.list_memory(), indent=2, ensure_ascii=False))
+        plat = args[1] if len(args) >= 2 else None
+        print(json.dumps(engine.list_memory(platform=plat), indent=2, ensure_ascii=False))
+        return 0
+    if cmd == "memory-clear":
+        import json
+        from . import engine
+
+        plat = args[1] if len(args) >= 2 else None
+        deleted = engine.clear_memory(platform=plat)
+        print(json.dumps({"deleted": deleted, "platform": plat}, ensure_ascii=False))
         return 0
     if cmd == "skills":
         import json

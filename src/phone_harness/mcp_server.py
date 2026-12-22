@@ -224,6 +224,13 @@ def android_tap(x: float, y: float) -> str:
     return "ok"
 
 
+def android_tap_batch(points: list[list[float]], gap_s: float = 0.05) -> dict:
+    """Execute a rapid burst of pixel taps [[x, y], ...] on Android."""
+    pts = [(float(p[0]), float(p[1])) for p in points]
+    count = _ah().tap_batch(pts, gap_s=gap_s)
+    return {"tapped": count}
+
+
 def android_tap_text(query: str, index: int = 0) -> dict:
     """Find visible text `query` on Android and tap it."""
     return _ah().tap_text(query, index=index)
@@ -315,6 +322,7 @@ _ANDROID_ACTION_TOOLS = [
     android_devices,
     android_screen_info,
     android_tap,
+    android_tap_batch,
     android_tap_text,
     android_long_press,
     android_swipe,
@@ -343,6 +351,14 @@ def android_screenshot() -> Image:
 
 # ---- Intelligence Engine tools (Memory, Auto-Correction, Skills, Stats) ----
 @server.tool()
+def tap_batch(points: list[list[float]], hold_ms: int = 40, gap_s: float = 0.08) -> dict:
+    """Execute a rapid burst of taps [[x, y], ...] on iPhone in a single W3C pointer chain."""
+    pts = [(float(p[0]), float(p[1])) for p in points]
+    count = helpers.tap_batch(pts, hold_ms=hold_ms, gap_s=gap_s)
+    return {"tapped": count}
+
+
+@server.tool()
 def smart_tap(text: str, verify_change: bool = True) -> dict:
     """Tap `text` on iPhone using Operation Memory first; auto-corrects and updates memory if UI shifted."""
     return engine.smart_tap_ios(text, verify_change=verify_change)
@@ -361,9 +377,20 @@ def engine_stats() -> dict:
 
 
 @server.tool()
-def engine_memory(platform: str | None = None, limit: int = 30) -> list[dict]:
-    """List learned UI element coordinates in Operation Memory (optional platform='ios'|'android')."""
-    return engine.list_memory(platform=platform, limit=limit)
+def engine_memory(platform: str | None = None, app_id: str | None = None, limit: int = 30) -> list[dict]:
+    """List learned UI element coordinates in Operation Memory (optional platform='ios'|'android', app_id)."""
+    return engine.list_memory(platform=platform, app_id=app_id, limit=limit)
+
+
+@server.tool()
+def engine_memory_clear(
+    platform: str | None = None,
+    app_id: str | None = None,
+    older_than_days: float | None = None,
+) -> dict:
+    """Clear learned Operation Memory entries (all, or filtered by platform/app_id/older_than_days)."""
+    deleted = engine.clear_memory(platform=platform, app_id=app_id, older_than_days=older_than_days)
+    return {"deleted": deleted, "platform": platform, "app_id": app_id, "older_than_days": older_than_days}
 
 
 @server.tool()
@@ -384,6 +411,7 @@ def run_skill(name: str, params: dict | None = None) -> list[dict]:
     return engine.run_skill(name=name, params=params, tool_map=_ACT_TOOLS)
 
 
+_ACT_TOOLS["tap_batch"] = tap_batch
 _ACT_TOOLS["smart_tap"] = smart_tap
 _ACT_TOOLS["android_smart_tap"] = android_smart_tap
 

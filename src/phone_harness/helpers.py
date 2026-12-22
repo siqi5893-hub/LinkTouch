@@ -219,6 +219,45 @@ def tap(x: float, y: float) -> None:
     client().tap(x, y)
 
 
+def tap_batch(
+    points: list[tuple[float, float]],
+    hold_ms: int = 40,
+    gap_s: float = 0.08,
+) -> int:
+    """Execute a rapid burst of taps in ONE W3C pointer action chain (~4-5x faster than tap() loop).
+
+    Packs all taps into a single `/actions` HTTP request with `waitForIdleTimeout=0`
+    so WDA executes the entire burst server-side without per-tap HTTP/gesture overhead.
+    Always restores `config.WDA_IDLE_WAIT` in a finally block.
+    """
+    if not points:
+        return 0
+    _invalidate_tree()
+    gap_ms = max(0, int(round(gap_s * 1000)))
+    actions: list[dict] = []
+    for i, (x, y) in enumerate(points):
+        actions.extend(
+            [
+                {"type": "pointerMove", "duration": 0, "x": x, "y": y},
+                {"type": "pointerDown", "button": 0},
+                {"type": "pause", "duration": hold_ms},
+                {"type": "pointerUp", "button": 0},
+            ]
+        )
+        if gap_ms > 0 and i + 1 < len(points):
+            actions.append({"type": "pause", "duration": gap_ms})
+    c = client()
+    c.set_wait_for_idle(0)
+    try:
+        c._pointer_actions(actions)
+        return len(points)
+    finally:
+        try:
+            c.set_wait_for_idle(config.WDA_IDLE_WAIT)
+        except Exception:
+            pass
+
+
 def long_press(x: float, y: float, seconds: float = 1.0) -> None:
     """Press and hold at (x, y) in points for `seconds`, then release.
 
@@ -340,7 +379,7 @@ def find_text(text: str, exact: bool = False) -> list[dict]:
     return hits
 
 
-def tap_text(text: str, index: int = 0, exact: bool = False) -> dict:
+def tap_text(text: str, index: int = 0, exact: bool = False, remember: bool = True) -> dict:
     """Find text on screen and tap it. Returns the element tapped.
 
     `index` picks from find_text()'s order: exact matches first, then shortest
@@ -362,6 +401,14 @@ def tap_text(text: str, index: int = 0, exact: bool = False) -> dict:
         )
     el = hits[index]
     tap(el["x"], el["y"])
+    if remember and index == 0:
+        try:
+            from . import engine
+
+            app_id = (current_app() or {}).get("bundleId") or "unknown"
+            engine.remember_element("ios", app_id, text, el["x"], el["y"], el.get("type", ""))
+        except Exception:
+            pass
     return el
 
 
@@ -1174,7 +1221,19 @@ def open_app(name: str, wait_seconds: float = 0.0) -> None:
     """
     bundle = _resolve_bundle(name)
     _invalidate_tree()
-    client().app_launch(bundle)
+    try:
+        client().app_launch(bundle)
+    except WDAError as exc:
+        if "did not answer within" not in str(exc):
+            raise
+        # Foreground app (e.g. live 3D map/video) blocked WDA idle wait;
+        # bounce to Home Screen once to release WDA and retry.
+        try:
+            client().home()
+            time.sleep(0.4)
+        except Exception:
+            pass
+        client().app_launch(bundle)
     if wait_seconds > 0 and not wait_for_app(bundle, timeout=wait_seconds):
         # Loud, not a return value: keeping `-> None` leaves the MCP output
         # schema, the viewer's own call and four test stubs untouched, and a
