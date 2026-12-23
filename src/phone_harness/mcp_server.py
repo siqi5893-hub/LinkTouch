@@ -12,7 +12,7 @@ import sys
 
 from mcp.server.fastmcp import FastMCP, Image
 
-from . import config, engine, helpers, trust
+from . import config, engine, helpers, trust, vision
 
 server = FastMCP(
     "linktouch",
@@ -411,9 +411,57 @@ def run_skill(name: str, params: dict | None = None) -> list[dict]:
     return engine.run_skill(name=name, params=params, tool_map=_ACT_TOOLS)
 
 
+@server.tool()
+def screen_texts(
+    crop: list[float] | None = None,
+    min_conf: float = 0.45,
+    platform: str = "ios",
+) -> dict:
+    """Local screenshot OCR for canvas apps, mini-games, ads, and popups where `ocr()` returns little.
+
+    Returns pure text + logical coordinates (iOS `points` / Android `pixels`), saving ~80-90% tokens
+    compared to sending raw screenshots to a vision model. Optional `crop=[x1, y1, x2, y2]` limits
+    OCR to a sub-region for faster reads."""
+    crop_t = (float(crop[0]), float(crop[1]), float(crop[2]), float(crop[3])) if crop and len(crop) == 4 else None
+    rows = vision.screen_texts(platform=platform, min_conf=min_conf, crop=crop_t)
+    return trust.envelope(rows, "screen")
+
+
+@server.tool()
+def wait_for_screen_text(
+    pattern: str,
+    timeout: float = 15.0,
+    interval: float = 0.8,
+    vanish: bool = False,
+    exact: bool = False,
+    platform: str = "ios",
+) -> dict:
+    """Poll local screenshot OCR until `pattern` appears (or disappears when `vanish=True`).
+
+    Ideal for ad countdowns (e.g. `wait_for_screen_text('秒后可领', vanish=True, timeout=40)`)."""
+    return vision.wait_for_screen_text(
+        pattern, timeout=timeout, interval=interval, platform=platform, exact=exact, vanish=vanish
+    )
+
+
+@server.tool()
+def classify_screen(include_texts: bool = False, platform: str = "ios") -> dict:
+    """Classify the topmost UI layer: `game_or_app` | `popup_dialog` | `ad_video` | `ad_confirm` | `ad_reward_done` | `landing_page`.
+
+    Also reports `is_ad`, `has_popup`, `safe_to_tap_content`, `countdown_sec`, `luminance`, and `close_candidates`."""
+    return vision.classify_screen(platform=platform, include_texts=include_texts)
+
+
+@server.tool()
+def close_topmost(dry_run: bool = False, verify: bool = True, platform: str = "ios") -> dict:
+    """Detect and tap the topmost close/dismiss button (`×`, `关闭`, `跳过`, `取消`, etc.) via OCR + OpenCV."""
+    return vision.close_topmost(platform=platform, dry_run=dry_run, verify=verify)
+
+
 _ACT_TOOLS["tap_batch"] = tap_batch
 _ACT_TOOLS["smart_tap"] = smart_tap
 _ACT_TOOLS["android_smart_tap"] = android_smart_tap
+_ACT_TOOLS["close_topmost"] = close_topmost
 
 
 def _screen_after_failure() -> dict | None:

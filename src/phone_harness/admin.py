@@ -483,40 +483,92 @@ def _wait_for_wda(client: WDAClient, deadline: float, interval: float = 0.25) ->
     return False
 
 
+def _last_fg_path():
+    return config.STATE_DIR / "last_foreground_app"
+
+
+def _save_last_foreground_app(client: WDAClient | None = None) -> str:
+    """Best-effort snapshot of the current foreground bundle id before unwedge/restart."""
+    bundle = ""
+    try:
+        c = client or WDAClient(timeout=1.5)
+        info = c.active_app()
+        if isinstance(info, dict):
+            bundle = str(info.get("bundleId") or "").strip()
+    except Exception:
+        bundle = ""
+    if bundle and bundle != "com.apple.springboard":
+        with contextlib.suppress(OSError):
+            _last_fg_path().parent.mkdir(parents=True, exist_ok=True)
+            _last_fg_path().write_text(bundle, encoding="utf-8")
+    return bundle
+
+
+def get_last_foreground_app() -> str:
+    """Return the bundle id saved before the last unwedge/restart, or ''."""
+    try:
+        return _last_fg_path().read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def relaunch_last_app() -> int:
+    """Re-open the app that was in front before the last unwedge/half-wedged recovery."""
+    bundle = get_last_foreground_app()
+    if not bundle:
+        print("No saved foreground app to relaunch.")
+        return 1
+    try:
+        WDAClient(timeout=10).app_launch(bundle)
+        print(f"Relaunched: {bundle}")
+        return 0
+    except Exception as exc:
+        print(f"FAIL: could not relaunch {bundle}: {exc}")
+        return 1
+
+
 def _unwedge(client: WDAClient, wait_seconds: float = 45.0) -> bool:
     """Free a WDA stuck on an app that never answers accessibility requests.
 
-    Restarting is the WRONG repair here and it does not even work: the stuck
-    runner is still on the phone, so the new one dies with XCTest error 103,
-    which the tail then blames on the signature. Putting the Home Screen in
-    front releases the accessibility wait instead — measured 2026-08-17 against
-    TikTok's For You feed, WDA answered ~20s later with no restart at all.
+    Restarting is the WRONG repair for full `wedged` (even /status hangs): the
+    stuck runner is still on the phone, so a new one dies with XCTest error 103.
+    Putting the Home Screen in front releases the accessibility wait instead.
     """
-    print("WDA is wedged by the app in front (not down) — pressing Home", flush=True)
-    # Save the phone's log BEFORE the repair: appium/WebDriverAgent#1210 asked
-    # for syslog across an occurrence, and pressing Home ends the occurrence.
-    # The ring already holds the window before anyone noticed; the tail catches
-    # the recovery. No-op unless the viewer is running the capture.
+    prev_bundle = _save_last_foreground_app(WDAClient(timeout=1.5))
+    prev_note = f" ({prev_bundle})" if prev_bundle else ""
+    print(
+        f"WDA is wedged by the app in front{prev_note} — pressing Home. "
+        "NOTE: this leaves the foreground app; run `phone-harness relaunch` afterwards if needed.",
+        flush=True,
+    )
     dump = syslog.mark("wedge")
     if not device.foreground_springboard():
         return False
     if not _wait_for_wda(client, time.time() + wait_seconds):
         return False
-    # The phone just left the app on its own. Say so where the human already
-    # watches for what touched their phone, or the jump to the Home Screen is
-    # the harness acting behind their back.
     note = f"; log saved to {dump.name}" if dump else ""
-    wda_client.log_event(f"recovered a wedged link (pressed Home){note}")
+    wda_client.log_event(f"recovered a wedged link (pressed Home, left {prev_bundle or 'foreground app'}){note}")
     return True
 
 
 def _up(wait_seconds: float) -> int:
     client = WDAClient(timeout=3)
-    state = client.link_state()
+    state = client.link_state(probe_session=True)
     if state == "up":
-        print("Already up: WDA is answering.")
+        print("Already up: WDA is answering (status + session probe OK).")
         return 0
-    if state == "wedged" and _unwedge(client):
+    if state == "half-wedged":
+        prev_bundle = _save_last_foreground_app(WDAClient(timeout=1.5))
+        prev_note = f" (foreground was {prev_bundle})" if prev_bundle else ""
+        print(
+            f"WDA is half-wedged (/status OK, session requests hung){prev_note} — "
+            "restarting WDA cleanly (foreground app may be interrupted)...",
+            flush=True,
+        )
+        wda_client.log_event(f"half-wedged WDA detected{prev_note}; restarting")
+        down()
+        time.sleep(0.5)
+    elif state == "wedged" and _unwedge(client):
         print("\nUp. WDA answering at", config.WDA_URL)
         return 0
 

@@ -280,17 +280,12 @@ class WDAClient:
         except requests.Timeout as exc:
             raise WDATimeout(
                 f"{method} {path}: WebDriverAgent did not answer within "
-                f"{self.timeout:g}s. If the phone is LOCKED with notifications "
-                "on the lock screen this is normal: their accessibility "
-                "snapshot hangs every gesture ~16s, which lands after the "
-                "screen re-sleeps, so lock-screen notifications cannot be "
-                "tapped — unlock first (measured 2026-08-31, docs/ERRORS.md). "
-                "Otherwise the usual cause is the app in front not answering "
-                "iOS accessibility requests, which blocks WDA for everything, "
-                "not just this call — TikTok's video feed does it every time "
-                "and cannot be driven at all. Recover with `phone-harness up` "
-                "(or the viewer's Restart link): it puts the Home Screen back "
-                "in front, which releases WDA."
+                f"{self.timeout:g}s. Common causes: (1) the phone is locked "
+                "with lock-screen notifications (unlock first), (2) the "
+                "foreground app temporarily stalled iOS accessibility requests, "
+                "or (3) WDA is half-wedged (/status returns 200 while session "
+                "requests hang). Run `phone-harness up` (it probes the session "
+                "and auto-restarts WDA if half-wedged, or presses Home if wedged)."
             ) from exc
         except requests.RequestException as exc:
             raise WDAError(
@@ -380,25 +375,36 @@ class WDAClient:
     def status(self) -> dict:
         return self._request("GET", "/status")
 
-    def link_state(self) -> str:  # noqa: vulture  (called by admin.py)
-        """'up', 'wedged' or 'down' — three states with three different repairs.
+    def link_state(self, probe_session: bool = False) -> str:  # noqa: vulture  (called by admin.py)
+        """'up', 'half-wedged', 'wedged' or 'down'.
 
-        WEDGED is the one that looks like a dead link and is not: the socket
-        accepts and nothing ever answers, because the foreground app is not
-        answering iOS accessibility requests and WDA serves requests ONE AT A
-        TIME, so every later call queues behind the stuck one. Restarting the
-        runner on top of that fails with XCTest error 103, which reads like an
-        expired signature and is not (2026-08-17, docs/ERRORS.md) —
-        device.foreground_springboard() is what clears it. DOWN refuses the
-        connection outright and does need the restart.
+        - 'down'        : TCP connection refused / WDA not running -> needs start/restart.
+        - 'wedged'      : even GET /status times out -> foreground app blocked AX -> press Home.
+        - 'half-wedged' : GET /status answers 200, yet session requests hang (only checked
+                          when `probe_session=True`) -> needs clean `down()` + `up()` restart.
+        - 'up'          : /status OK (and session probe did not hang).
         """
         try:
             self.status()
-            return "up"
         except WDATimeout:
             return "wedged"
         except WDAError:
             return "down"
+
+        if not probe_session:
+            return "up"
+
+        sid = self.session_id or _read_shared_session()
+        if not sid:
+            return "up"
+        try:
+            self._request("GET", f"/session/{sid}/orientation")
+            return "up"
+        except WDATimeout:
+            return "half-wedged"
+        except WDAError:
+            # A dead/stale session ID is NOT half-wedged — _session_request auto-heals it.
+            return "up"
 
     def is_up(self) -> bool:  # noqa: vulture  (called by admin.py)
         return self.link_state() == "up"

@@ -4,6 +4,23 @@ All notable changes to **LinkTouch (灵触)** will be documented in this file.
 
 ---
 
+## [v1.5.0] - 2026-12-23
+
+### ✨ 新功能与稳定性重大升级 / Added & Improved
+- **本机离线截图 OCR 与画布感知（`vision.py`）**：
+  - 新增 `screen_texts(crop=..., min_conf=...)`（基于 `rapidocr-onnxruntime`，纯本机推理、零云端），解决小游戏/Canvas/广告页无障碍树只返回 3 行的盲区；自动将像素坐标换算为 iPhone `points`（安卓 `pixels`），相比发大图给模型节省 **80%~90% tokens**。
+  - 新增 `wait_for_screen_text(pattern, vanish=...)`，支持等待倒计时/提示文字出现或消失（如 `vanish=True` 等广告倒计时结束）。
+- **界面层级与广告识别（`classify_screen()`）**：自动识别当前最上层属于 `game_or_app` / `popup_dialog` / `ad_video` / `ad_confirm` / `ad_reward_done` / `landing_page`，直接返回 `is_ad`、`has_popup`、`safe_to_tap_content`、`countdown_sec`、`luminance` 与关闭候选按钮，不再依赖 `current_app()` 的单一宿主包名盲猜。
+- **通用弹窗/广告关闭（`close_topmost()` / `close_stack()`）**：融合 OCR 文字匹配与 OpenCV 视觉 `×` 检测（弹窗右上角优先排序），一键逐层弹出叠加弹窗。
+- **WDA 半卡死（`half-wedged`）自动侦测与自愈（`wda_client.py` / `admin.py`）**：
+  - `link_state(probe_session=True)` 新增 `GET /session/{id}/orientation` 短超时探针，准确区分 `up` / `half-wedged` / `wedged` / `down`；
+  - `admin.up()` 检测到 `half-wedged`（`/status` 200 但会话挂死）时自动执行 `down()` + 重新拉起，不再误报 `"Already up"`；
+  - 移除误导性的 `"TikTok"` 超时报错文案。
+- **前台 App 记录与一键拉回（`admin.py` / `run.py`）**：`_unwedge()` 与半卡死重启前尽力保存当前前台 bundle ID 至 `.state/last_foreground_app`，新增 `phone-harness.cmd relaunch` 一键拉回原 App。
+- **CLI 与 MCP 升级至 65 个原生工具**：新增 `screen_texts`、`wait_for_screen_text`、`classify_screen`、`close_topmost` MCP 工具及 `vision-ocr`、`layer`、`close-top`、`relaunch` CLI 命令。
+
+---
+
 ## [v1.4.1] - 2026-12-22
 
 ### ⚡ 性能与稳定性大幅升级 / Performance & Reliability

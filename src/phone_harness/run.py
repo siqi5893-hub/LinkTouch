@@ -290,6 +290,31 @@ def main(argv: list[str] | None = None) -> int:
         res = engine.run_skill(args[1])
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
+    if cmd == "vision-ocr":
+        from . import vision
+
+        path = args[1] if len(args) >= 2 else None
+        for row in vision.screen_texts(path=path):
+            print(f"{row['text']!r} ({row['x']}, {row['y']}) conf={row['conf']}")
+        return 0
+    if cmd == "layer":
+        import json
+        from . import vision
+
+        path = args[1] if len(args) >= 2 else None
+        print(json.dumps(vision.classify_screen(path=path), indent=2, ensure_ascii=False))
+        return 0
+    if cmd == "relaunch":
+        from . import admin
+
+        return admin.relaunch_last_app()
+    if cmd == "close-top":
+        import json
+        from . import vision
+
+        dry = "--dry" in args[1:]
+        print(json.dumps(vision.close_topmost(dry_run=dry), indent=2, ensure_ascii=False))
+        return 0
     if cmd in (None, "-"):
         return _exec_stdin()
     print(f"Unknown command: {cmd}\n{__doc__}", file=sys.stderr)

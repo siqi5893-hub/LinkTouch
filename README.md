@@ -32,7 +32,7 @@
   - iPhone 控制台：`http://127.0.0.1:8770`（支持点击/拖动/键盘输入、剪贴板与图片提取、一键无限自动刷视频且操控自动暂停）。
   - 安卓控制台：`http://127.0.0.1:8771`（支持实时投屏、右键返回、中文输入、一键启动常用应用）。
 - **安卓 Wi-Fi 无线调试**：内置 `android-wifi.cmd`，支持“插线一键转无线”与 Android 11+ 配对码纯无线连接，拔掉数据线照样稳定使用。
-- **统一 AI 智能体操控 API & 双端 MCP Server**：单个 MCP Server 同时暴露 **61 个 iOS + Android 原生工具**（含操作记忆、自动纠错、单链连点 `tap_batch`、技能学习回放与性能统计），内置 `register-mcp.cmd` 一键注册到 **Codex / Claude Code / Cursor**，无需走缓慢的桌面鼠标 Computer Use。
+- **统一 AI 智能体操控 API & 双端 MCP Server**：单个 MCP Server 同时暴露 **65 个 iOS + Android 原生工具**（含本机离线截图 OCR、广告/弹窗层级识别、`close_topmost` 自动关弹窗、操作记忆、自动纠错、单链连点 `tap_batch`、技能学习回放与性能统计），内置 `register-mcp.cmd` 一键注册到 **Codex / Claude Code / Cursor**。
 - **四合一轻量智能引擎（`engine.py`，SQLite + JSON 零外部依赖）**：
   - **操作记忆 + 自动纠错**：`smart_tap` / `android_smart_tap` 优先命中记忆坐标并校验页面变化，App 改版按钮移位时自动重新识别并刷新记忆。
   - **技能学习与回放**：`save_skill` / `run_skill` 将成功动作序列保存为带 `{param}` 占位符的可复用技能一键回放。
@@ -42,7 +42,7 @@
 ### 快速上手（懒人推荐：直接双击 `LinkTouch.exe`）
 
 #### 方式一：下载带图标的桌面图形启动器（最省事）
-1. 前往本仓库右侧 [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) 下载 **`LinkTouch-v1.4.1-Windows.zip`** 并解压；
+1. 前往本仓库右侧 [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) 下载 **`LinkTouch-v1.5.0-Windows.zip`** 并解压；
 2. 直接双击根目录带图标的 **`LinkTouch.exe`**，在图形界面中一键点击：
    - **⚙ 一键安装 Python 依赖** → **🔌 一键注册双端 MCP**
    - **▶ 启动 iPhone 控制台 (`8770`)** / **▶ 启动安卓控制台 (`8771`)** / **📶 Wi-Fi 无线调试**
@@ -118,12 +118,12 @@
   - **iPhone Viewer** (`http://127.0.0.1:8770`): Live screen, click/drag/type, clipboard & image extraction, and an auto-swipe toggle that pauses automatically upon human interaction.
   - **Android Viewer** (`http://127.0.0.1:8771`): Live screen, right-click back, quick app launcher, and text input.
 - **Wireless Android Debugging (Wi-Fi ADB)**: Built-in interactive menu (`android-wifi.cmd`) supporting both one-click USB-to-Wi-Fi (`adb tcpip 5555`) and Android 11+ wireless pairing.
-- **Unified Dual-Platform MCP Server & Intelligence Engine (61 Native Tools)**: Exposes iOS + Android controls (with 5x–17x faster XML UI-tree reading & single-chain `tap_batch`) plus **Context-Aware Operation Memory & Auto-Correction** (`smart_tap` / `android_smart_tap`), **Parameterized Skill Learning & Replay** (`save_skill` / `run_skill`), and **Performance Stats** (`engine_stats`), all backed by local SQLite/JSON with zero external dependencies. Run `register-mcp.cmd` to register automatically with **OpenAI Codex CLI, Claude Code, and Cursor**.
+- **Unified Dual-Platform MCP Server & Intelligence Engine (65 Native Tools)**: Exposes iOS + Android controls (with 5x–17x faster XML UI-tree reading, **local offline screenshot OCR** `screen_texts`, **ad/popup layer classification** `classify_screen`, **`close_topmost`/`close_stack`**, WDA `half-wedged` auto-recovery, and single-chain `tap_batch`) plus **Context-Aware Operation Memory & Auto-Correction**, **Parameterized Skill Learning & Replay**, and **Performance Stats**.
 
 ### Quick Start
 
 #### Option 1: Desktop GUI Launcher (Recommended)
-1. Download **`LinkTouch-v1.4.1-Windows.zip`** from [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) and extract it.
+1. Download **`LinkTouch-v1.5.0-Windows.zip`** from [**Releases**](https://github.com/siqi5893-hub/LinkTouch/releases/latest) and extract it.
 2. Double-click **`LinkTouch.exe`** for one-click iPhone/Android live viewers, Wi-Fi debugging, dependency setup, and MCP registration.
 
 #### Option 2: CLI Setup
