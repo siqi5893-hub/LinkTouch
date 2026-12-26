@@ -1495,6 +1495,14 @@ class _Server(ThreadingHTTPServer):
     # instead of failing while the old socket drains from TIME_WAIT.
     allow_reuse_address = True  # noqa: vulture  (read by ThreadingHTTPServer)
 
+    def handle_error(self, request, client_address) -> None:
+        exc = sys.exc_info()[1]
+        if isinstance(
+            exc, (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)
+        ):
+            return
+        super().handle_error(request, client_address)
+
 
 def _kill_stale_viewer() -> None:
     """Kill a previous viewer (recorded in .state/viewer.pid) so we can bind."""

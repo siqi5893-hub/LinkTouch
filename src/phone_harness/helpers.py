@@ -43,6 +43,12 @@ def screenshot(path: str | None = None) -> bytes:
     return png
 
 
+def save_screenshot(path: str) -> str:
+    """Save a PNG of the current screen to `path` and return the resolved path."""
+    screenshot(path)
+    return str(Path(path).resolve())
+
+
 def screen_info() -> dict:
     """Window size in points; tap coordinates must stay inside this."""
     w, h = _window_size()
@@ -1075,6 +1081,13 @@ APP_ALIASES = {
     "tg": "ph.telegra.Telegraph",
     "chrome": "com.google.chrome.ios",
     "steam": "com.valvesoftware.Steam",
+    "小火箭": "com.liguangming.Shadowrocket",
+    "shadowrocket": "com.liguangming.Shadowrocket",
+    "stash": "ws.stash.app.ios",
+    "surge": "com.nssurge.inc.surge-ios",
+    "圈x": "com.crossutility.quantumult-x",
+    "quantumult x": "com.crossutility.quantumult-x",
+    "loon": "com.ruikq.Loon",
 }
 
 
@@ -2233,6 +2246,29 @@ _ACTIONABLE = frozenset(
 # — a Switch inside its row is the case that makes a blanket rule unsafe — so
 # only these are eligible to be dropped as duplicates of an enclosing element.
 _LABEL_TYPES = frozenset({"StaticText", "Image"})
+_SCROLLBAR_NOISE = (
+    "垂直捲軸",
+    "水平捲軸",
+    "垂直滚动条",
+    "水平滚动条",
+    "vertical scroll bar",
+    "horizontal scroll bar",
+)
+_ESSENTIAL_TYPES = frozenset({"NavigationBar", "TabBar", "Sheet", "Alert"})
+
+
+def _is_scrollbar_noise(row: dict) -> bool:
+    """True for iOS scrollbar chrome labels (zh-Hant / zh-Hans / en)."""
+    text = str(row.get("text", "")).lower()
+    return any(token in text for token in _SCROLLBAR_NOISE)
+
+
+def _is_essential(row: dict) -> bool:
+    """True for navigation/modal controls and bottom tab-bar buttons."""
+    rtype = row.get("type")
+    if rtype in _ESSENTIAL_TYPES:
+        return True
+    return rtype == "Button" and (row.get("y") or 0) >= 760
 
 
 def _encloses(outer: dict, inner: dict) -> bool:
@@ -2276,7 +2312,11 @@ def compact(rows: list[dict], limit: int | None = 60) -> list[dict]:
     target — tapping the inner StaticText instead of its Button is the classic
     mis-tap. rect goes too; x/y is what a tap needs.
     """
-    keep = [r for r in rows if r.get("type") not in _NOISE_TYPES]
+    keep = [
+        r
+        for r in rows
+        if r.get("type") not in _NOISE_TYPES and not _is_scrollbar_noise(r)
+    ]
     survivors = [
         r
         for r in keep
@@ -2302,23 +2342,35 @@ def compact(rows: list[dict], limit: int | None = 60) -> list[dict]:
     chosen.sort(key=lambda r: order[id(r)])
     out = [{k: v for k, v in r.items() if k != "rect"} for r in chosen]
     if limit is not None and len(out) > limit:
-        dropped = len(out) - limit
-        out = out[:limit]
-        # Say so out loud: a silently truncated screen reads as a complete one.
-        out.append(
-            {
-                "text": f"[{dropped} more rows not shown; narrow with find_text()]",
-                "type": "Truncation",
-                "x": 0,
-                "y": 0,
-            }
-        )
+        essential_idx = {i for i, r in enumerate(out) if _is_essential(r)}
+        keep_idx = set(essential_idx)
+        remaining = max(0, limit - len(keep_idx))
+        if remaining:
+            for i in range(len(out)):
+                if i not in keep_idx:
+                    keep_idx.add(i)
+                    remaining -= 1
+                    if remaining == 0:
+                        break
+        dropped = len(out) - len(keep_idx)
+        out = [r for i, r in enumerate(out) if i in keep_idx]
+        if dropped > 0:
+            # Say so out loud: a silently truncated screen reads as a complete one.
+            out.append(
+                {
+                    "text": f"[{dropped} more rows not shown; narrow with find_text()]",
+                    "type": "Truncation",
+                    "x": 0,
+                    "y": 0,
+                }
+            )
     return out
 
 
 __all__ = [
     "client",
     "screenshot",
+    "save_screenshot",
     "screen_info",
     "ocr",
     "ui_tree",
